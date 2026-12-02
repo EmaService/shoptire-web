@@ -143,7 +143,7 @@ export default function TireSelectorDropdown({ medidas = [] }: Props) {
         <StepSelect
           step={1} label="Ancho" suffix="milímetros"
           value={ancho} onChange={handleAncho}
-          options={anchos} hint="Elige" disabled={false} done={!!ancho}
+          options={anchos} hint="—" disabled={false} done={!!ancho}
         />
 
         {/* Separador / */}
@@ -152,7 +152,7 @@ export default function TireSelectorDropdown({ medidas = [] }: Props) {
         <StepSelect
           step={2} label="Perfil" suffix="porcentaje"
           value={perfil} onChange={handlePerfil}
-          options={perfiles} hint={ancho ? 'Elige' : '—'}
+          options={perfiles} hint="—"
           disabled={!ancho} done={!!perfil}
         />
 
@@ -162,7 +162,7 @@ export default function TireSelectorDropdown({ medidas = [] }: Props) {
         <StepSelect
           step={3} label="Rin" suffix="pulgadas"
           value={rin} onChange={setRin}
-          options={rines} hint={perfil ? 'Elige' : '—'}
+          options={rines} hint="—"
           disabled={!perfil} done={!!rin}
         />
       </div>
