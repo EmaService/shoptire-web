@@ -6,7 +6,7 @@
   --background: #F2F4F5;
   --foreground: #0F172A;
   --brand: #E11D2E;
-  --orange: #FF6B35;
+  --orange: #E11D2E;
   --orange-glow: rgba(255, 107, 53, 0.25);
 }
 
@@ -53,11 +53,11 @@ html { scroll-behavior: smooth; }
   background: linear-gradient(
     to bottom,
     transparent     0%,
-    rgba(255,107,53,0.0) 5%,
-    rgba(255,107,53,0.9) 20%,
+    rgba(225,29,46,0.0) 5%,
+    rgba(225,29,46,0.9) 20%,
     rgba(255,255,255,0.7) 50%,
-    rgba(255,107,53,0.9) 80%,
-    rgba(255,107,53,0.0) 95%,
+    rgba(225,29,46,0.9) 80%,
+    rgba(225,29,46,0.0) 95%,
     transparent     100%
   );
   background-size: 100% 200%;
@@ -86,7 +86,7 @@ html { scroll-behavior: smooth; }
     to right,
     transparent 0%,
     rgba(255,255,255,0.5) 40%,
-    rgba(255,107,53,0.6) 60%,
+    rgba(225,29,46,0.6) 60%,
     transparent 100%
   );
   animation: speed-sweep linear infinite;
@@ -105,7 +105,7 @@ html { scroll-behavior: smooth; }
 .hud-corner::after {
   content: '';
   position: absolute;
-  background: #FF6B35;
+  background: #E11D2E;
 }
 .hud-corner::before { width: 100%; height: 2px; top: 0; left: 0; }
 .hud-corner::after  { width: 2px; height: 100%; top: 0; left: 0; }
@@ -134,7 +134,7 @@ html { scroll-behavior: smooth; }
   left: 0;
   right: 0;
   height: 2px;
-  background: linear-gradient(to right, transparent, rgba(255,107,53,0.6), transparent);
+  background: linear-gradient(to right, transparent, rgba(225,29,46,0.6), transparent);
   animation: scan 8s linear infinite;
   pointer-events: none;
 }
@@ -146,7 +146,7 @@ html { scroll-behavior: smooth; }
 .card-dark:hover {
   transform: translateY(-3px);
   box-shadow: 0 8px 32px rgba(255, 107, 53, 0.18);
-  border-color: #FF6B35;
+  border-color: #E11D2E;
 }
 
 /* ─── HERO OVERLAY ─────────────────────────────────────────────────────────── */
@@ -183,7 +183,7 @@ html { scroll-behavior: smooth; }
   transition: border-color 0.2s;
 }
 .input-dark::placeholder { color: #555; }
-.input-dark:focus { border-color: #FF6B35; outline: none; }
+.input-dark:focus { border-color: #E11D2E; outline: none; }
 
 /* ─── FAB PULSE ─────────────────────────────────────────────────────────────── */
 @keyframes fab-pulse {
@@ -208,7 +208,7 @@ html { scroll-behavior: smooth; }
   display: block;
   height: 3px;
   width: 64px;
-  background: linear-gradient(to right, #FF6B35, rgba(255,107,53,0.3));
+  background: linear-gradient(to right, #E11D2E, rgba(225,29,46,0.3));
   border-radius: 2px;
   animation: line-grow 0.7s ease forwards;
 }
@@ -222,4 +222,13 @@ html { scroll-behavior: smooth; }
 @keyframes shimmer {
   0%   { background-position: -200% 0; }
   100% { background-position: 200% 0; }
+}
+
+/* Bandera a cuadros (meta de carreras) */
+.checker {
+  background-image:
+    linear-gradient(45deg, #fff 25%, transparent 25%, transparent 75%, #fff 75%),
+    linear-gradient(45deg, #fff 25%, #0F172A 25%, #0F172A 75%, #fff 75%);
+  background-size: 12px 12px;
+  background-position: 0 0, 6px 6px;
 }
