@@ -25,28 +25,28 @@ interface StepSelectProps {
 
 function StepSelect({ step, label, suffix, value, onChange, options, hint, disabled, done }: StepSelectProps) {
   return (
-    <div className={`relative flex-1 min-w-0 rounded-2xl border-2 p-4 transition-all duration-200 ${
+    <div className={`relative flex-1 min-w-0 rounded-2xl border-2 p-3 sm:p-4 transition-all duration-200 ${
       disabled
-        ? 'bg-[#111] border-[#222] opacity-50'
+        ? 'bg-slate-50 border-slate-200 opacity-60'
         : done
-          ? 'bg-[#1a0d00] border-[#FF6B35] shadow-[0_0_16px_rgba(255,107,53,0.2)]'
-          : 'bg-[#1e1e1e] border-[#3a3a3a] hover:border-[#555]'
+          ? 'bg-red-50 border-brand-red'
+          : 'bg-white border-slate-200 hover:border-slate-400'
     }`}>
 
       {/* Número de paso */}
       <div className={`absolute -top-3 -left-1 w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-extrabold border-2 ${
         done
-          ? 'bg-[#FF6B35] border-[#FF6B35] text-white'
+          ? 'bg-brand-red border-brand-red text-white'
           : disabled
-            ? 'bg-[#1a1a1a] border-[#333] text-gray-600'
-            : 'bg-[#0A0A0A] border-[#555] text-gray-300'
+            ? 'bg-slate-100 border-slate-200 text-slate-400'
+            : 'bg-white border-slate-300 text-slate-600'
       }`}>
         {done ? '✓' : step}
       </div>
 
       {/* Label */}
       <p className={`text-[10px] font-bold uppercase tracking-[0.15em] mb-2 ${
-        done ? 'text-[#FF6B35]' : disabled ? 'text-gray-700' : 'text-gray-400'
+        done ? 'text-brand-red' : disabled ? 'text-slate-400' : 'text-slate-500'
       }`}>
         {label}
       </p>
@@ -54,25 +54,25 @@ function StepSelect({ step, label, suffix, value, onChange, options, hint, disab
       {/* Select */}
       {disabled ? (
         <div className="flex items-center gap-2 h-9">
-          <Lock className="w-3.5 h-3.5 text-gray-700 shrink-0" />
-          <span className="text-gray-700 text-sm font-mono">{hint}</span>
+          <Lock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+          <span className="text-slate-400 text-xs font-mono">{hint}</span>
         </div>
       ) : (
         <div className="relative">
           <select
             value={value}
             onChange={e => onChange(e.target.value)}
-            className={`w-full appearance-none bg-transparent text-2xl font-mono font-extrabold pr-7 focus:outline-none cursor-pointer leading-none ${
-              value ? 'text-white' : 'text-gray-500'
+            className={`w-full appearance-none bg-transparent text-xl sm:text-2xl font-mono font-extrabold pr-7 focus:outline-none cursor-pointer leading-none ${
+              value ? 'text-brand-ink' : 'text-slate-400'
             }`}
           >
-            <option value="" className="bg-[#1a1a1a] text-gray-400 text-base">{hint}</option>
+            <option value="" className="text-slate-500 text-base">{hint}</option>
             {options.map(o => (
-              <option key={o} value={o} className="bg-[#1a1a1a] text-white text-base">{o}</option>
+              <option key={o} value={o} className="text-brand-ink text-base">{o}</option>
             ))}
           </select>
           <svg
-            className={`absolute right-0 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none ${value ? 'text-[#FF6B35]' : 'text-gray-500'}`}
+            className={`absolute right-0 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none ${value ? 'text-brand-red' : 'text-slate-400'}`}
             fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}
           >
             <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
@@ -82,7 +82,7 @@ function StepSelect({ step, label, suffix, value, onChange, options, hint, disab
 
       {/* Suffix (mm, %, ″) */}
       {!disabled && (
-        <p className={`text-[10px] mt-1.5 font-mono ${value ? 'text-[#FF6B35]/70' : 'text-gray-700'}`}>
+        <p className={`text-[10px] mt-1.5 font-mono ${value ? 'text-brand-red/80' : 'text-slate-400'}`}>
           {suffix}
         </p>
       )}
@@ -127,9 +127,9 @@ export default function TireSelectorDropdown({ medidas = [] }: Props) {
 
   if (!allParsed.length) {
     return (
-      <p className="text-sm text-gray-600">
+      <p className="text-sm text-slate-500">
         No se pudieron cargar las medidas.{' '}
-        <a href="/catalogo" className="text-[#FF6B35] hover:underline">Ir al catálogo →</a>
+        <a href="/catalogo" className="text-brand-red hover:underline">Ir al catálogo →</a>
       </p>
     );
   }
@@ -147,7 +147,7 @@ export default function TireSelectorDropdown({ medidas = [] }: Props) {
         />
 
         {/* Separador / */}
-        <div className="flex items-center pb-5 shrink-0 text-gray-600 font-bold text-xl select-none">/</div>
+        <div className="flex items-center pb-5 shrink-0 text-slate-400 font-bold text-xl select-none">/</div>
 
         <StepSelect
           step={2} label="Perfil" suffix="porcentaje"
@@ -157,7 +157,7 @@ export default function TireSelectorDropdown({ medidas = [] }: Props) {
         />
 
         {/* Separador R */}
-        <div className="flex items-center pb-5 shrink-0 text-gray-600 font-bold text-base font-mono select-none">R</div>
+        <div className="flex items-center pb-5 shrink-0 text-slate-400 font-bold text-base font-mono select-none">R</div>
 
         <StepSelect
           step={3} label="Rin" suffix="pulgadas"
@@ -172,10 +172,10 @@ export default function TireSelectorDropdown({ medidas = [] }: Props) {
         <button
           onClick={handleSearch}
           disabled={!complete}
-          className={`flex items-center gap-2.5 px-6 py-3.5 rounded-xl font-bold text-base transition-all ${
+          className={`flex items-center gap-2.5 px-6 py-3.5 rounded-full font-bold text-base transition-all ${
             complete
-              ? 'bg-[#FF6B35] hover:bg-orange-500 text-white orange-pulse shadow-lg shadow-orange-900/30'
-              : 'bg-[#1a1a1a] border border-[#2a2a2a] text-gray-600 cursor-not-allowed'
+              ? 'bg-brand-red hover:bg-brand-redDark text-white'
+              : 'bg-slate-200 text-slate-400 cursor-not-allowed'
           }`}
         >
           <Search className="w-5 h-5" />
@@ -183,13 +183,13 @@ export default function TireSelectorDropdown({ medidas = [] }: Props) {
         </button>
 
         {complete && (
-          <p className="font-mono text-sm text-gray-400">
-            <span className="text-white font-bold text-base">{medida}</span>
-            <span className="ml-2 text-[11px] text-emerald-400">● lista</span>
+          <p className="font-mono text-sm text-slate-500">
+            <span className="text-brand-ink font-bold text-base">{medida}</span>
+            <span className="ml-2 text-[11px] text-emerald-600">● lista</span>
           </p>
         )}
         {!complete && (
-          <p className="text-xs text-gray-600">
+          <p className="text-xs text-slate-500">
             {!ancho ? 'Empieza eligiendo el ancho' : !perfil ? 'Ahora el perfil' : 'Selecciona el rin'}
           </p>
         )}

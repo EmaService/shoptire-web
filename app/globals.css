@@ -3,8 +3,9 @@
 @tailwind utilities;
 
 :root {
-  --background: #0A0A0A;
-  --foreground: #ffffff;
+  --background: #F2F4F5;
+  --foreground: #0F172A;
+  --brand: #E11D2E;
   --orange: #FF6B35;
   --orange-glow: rgba(255, 107, 53, 0.25);
 }
@@ -24,11 +25,14 @@ h1, h2, h3, h4 {
 
 /* Scrollbar */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: #111; }
-::-webkit-scrollbar-thumb { background: #FF6B35; border-radius: 3px; }
+::-webkit-scrollbar-track { background: #E5E7EB; }
+::-webkit-scrollbar-thumb { background: #94A3B8; border-radius: 3px; }
 
 /* Focus */
-*:focus-visible { outline: 2px solid #FF6B35; outline-offset: 2px; }
+*:focus-visible { outline: 3px solid #E11D2E; outline-offset: 2px; border-radius: 6px; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+.tabular { font-variant-numeric: tabular-nums; }
 
 /* ─── RACING STRIPES ───────────────────────────────────────────────────────── */
 /* Dos rayas paralelas estilo Mustang GT500 / Shelby LeMans stripes           */
