@@ -52,7 +52,7 @@ export default async function HomePage() {
     <main>
       {/* HERO */}
       <section className="max-w-7xl mx-auto px-4 pt-6 sm:pt-10">
-        <div className="relative bg-brand-ink rounded-card shadow-lift overflow-hidden grid lg:grid-cols-2">
+        <div className="relative bg-brand-ink rounded-card shadow-lift overflow-hidden grid grid-cols-1 lg:grid-cols-2">
           <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url('${FOTO_HERO}')` }} aria-hidden="true" />
           <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/75 to-black/40" aria-hidden="true" />
           <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
@@ -63,7 +63,7 @@ export default async function HomePage() {
             <div className="racing-stripe racing-stripe-2" style={{ right: 'calc(46% + 22px)' }} />
           </div>
           <div className="absolute top-0 left-0 right-0 h-1.5 checker" aria-hidden="true" />
-          <div className="relative p-6 sm:p-10 lg:p-12 flex flex-col justify-center">
+          <div className="relative min-w-0 p-5 sm:p-10 lg:p-12 flex flex-col justify-center">
             <a
               href="https://maps.app.goo.gl/Spvq6o1iNMJQrKLH6"
               target="_blank"
@@ -75,7 +75,7 @@ export default async function HomePage() {
               <span className="text-white/70">· 983 reseñas en Google</span>
             </a>
 
-            <h1 className="font-heading text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.0] mb-4 text-white uppercase italic">
+            <h1 className="font-heading text-[2rem] sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.0] break-words mb-4 text-white uppercase italic">
               Las llantas que tu auto <span className="text-brand-red">merece.</span>
             </h1>
             <p className="text-white/80 text-lg max-w-lg mb-8 leading-relaxed">
