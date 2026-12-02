@@ -52,7 +52,7 @@ export default async function HomePage() {
     <main>
       {/* HERO */}
       <section className="max-w-7xl mx-auto px-4 pt-6 sm:pt-10">
-        <div className="relative bg-brand-ink rounded-card shadow-lift overflow-hidden grid grid-cols-1 lg:grid-cols-2">
+        <div className="relative bg-brand-ink rounded-card shadow-lift overflow-hidden">
           <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url('${FOTO_HERO}')` }} aria-hidden="true" />
           <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/75 to-black/40" aria-hidden="true" />
           <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
@@ -63,7 +63,7 @@ export default async function HomePage() {
             <div className="racing-stripe racing-stripe-2" style={{ right: 'calc(46% + 22px)' }} />
           </div>
           <div className="absolute top-0 left-0 right-0 h-1.5 checker" aria-hidden="true" />
-          <div className="relative min-w-0 p-5 sm:p-10 lg:p-12 flex flex-col justify-center">
+          <div className="relative min-w-0 p-5 sm:p-10 lg:p-14 max-w-3xl">
             <a
               href="https://maps.app.goo.gl/Spvq6o1iNMJQrKLH6"
               target="_blank"
@@ -88,23 +88,30 @@ export default async function HomePage() {
             </div>
           </div>
 
-          {/* Promos destacadas */}
-          <a href="/promos" className="relative block min-h-[280px] lg:min-h-full group overflow-hidden" aria-label="Ver promociones">
-            <div className="absolute inset-0 grid grid-cols-3 gap-2 p-4 opacity-90 group-hover:opacity-100 transition-opacity">
-              {PROMOS_PREVIEW.map(f => (
-                <div key={f} className="relative rounded-2xl overflow-hidden">
-                  <Image src={`/promos/${f}`} alt="" fill sizes="(min-width:1024px) 15vw, 30vw" className="object-cover object-top" />
-                </div>
-              ))}
-            </div>
-            <div className="absolute inset-x-0 bottom-0 p-5 bg-gradient-to-t from-black/85 to-transparent">
+        </div>
+      </section>
+
+      {/* PROMOCIONES */}
+      <section className="max-w-7xl mx-auto px-4 mt-6">
+        <div className="bg-white rounded-card shadow-soft p-5 sm:p-8">
+          <div className="flex flex-wrap items-end justify-between gap-3 mb-5">
+            <div>
               <span className="inline-flex items-center gap-1.5 bg-brand-yellow text-brand-ink text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full mb-2">
                 <Tag className="w-3.5 h-3.5" /> Promociones
               </span>
-              <p className="text-white font-heading text-xl sm:text-2xl font-extrabold">Compasal desde rin 13 hasta 19</p>
-              <p className="text-white/80 text-sm mt-1 inline-flex items-center gap-1">Ver todas las promos <ArrowRight className="w-4 h-4" /></p>
+              <h2 className="font-heading text-2xl sm:text-3xl font-extrabold uppercase italic">Compasal rin 13 al 19</h2>
             </div>
-          </a>
+            <a href="/promos" className="inline-flex items-center gap-2 bg-brand-red hover:bg-brand-redDark text-white font-bold px-5 py-3 rounded-full transition-colors">
+              Ver todas <ArrowRight className="w-4 h-4" />
+            </a>
+          </div>
+          <div className="grid grid-cols-3 gap-2 sm:gap-4">
+            {PROMOS_PREVIEW.map(f => (
+              <a key={f} href="/promos" className="block rounded-2xl overflow-hidden ring-1 ring-slate-200 hover:ring-brand-red transition">
+                <Image src={`/promos/${f}`} alt="Cartel de promoción Compasal" width={1024} height={1536} sizes="(min-width:1024px) 400px, 33vw" className="w-full h-auto" />
+              </a>
+            ))}
+          </div>
         </div>
       </section>
 

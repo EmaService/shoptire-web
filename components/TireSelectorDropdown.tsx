@@ -62,7 +62,7 @@ function StepSelect({ step, label, suffix, value, onChange, options, hint, disab
           <select
             value={value}
             onChange={e => onChange(e.target.value)}
-            className={`w-full appearance-none bg-transparent text-xl sm:text-2xl font-mono font-extrabold pr-7 focus:outline-none cursor-pointer leading-none ${
+            className={`w-full appearance-none bg-transparent text-lg sm:text-2xl font-mono font-extrabold pr-7 focus:outline-none cursor-pointer leading-none ${
               value ? 'text-brand-ink' : 'text-slate-400'
             }`}
           >
@@ -82,7 +82,7 @@ function StepSelect({ step, label, suffix, value, onChange, options, hint, disab
 
       {/* Suffix (mm, %, ″) */}
       {!disabled && (
-        <p className={`text-[10px] mt-1.5 font-mono ${value ? 'text-brand-red/80' : 'text-slate-400'}`}>
+        <p className={`hidden sm:block text-[10px] mt-1.5 font-mono ${value ? 'text-brand-red/80' : 'text-slate-400'}`}>
           {suffix}
         </p>
       )}
@@ -143,36 +143,36 @@ export default function TireSelectorDropdown({ medidas = [] }: Props) {
         <StepSelect
           step={1} label="Ancho" suffix="milímetros"
           value={ancho} onChange={handleAncho}
-          options={anchos} hint="205…" disabled={false} done={!!ancho}
+          options={anchos} hint="Elige" disabled={false} done={!!ancho}
         />
 
         {/* Separador / */}
-        <div className="flex items-center pb-5 shrink-0 text-slate-400 font-bold text-xl select-none">/</div>
+        <div className="hidden sm:flex items-center pb-5 shrink-0 text-slate-400 font-bold text-xl select-none">/</div>
 
         <StepSelect
           step={2} label="Perfil" suffix="porcentaje"
           value={perfil} onChange={handlePerfil}
-          options={perfiles} hint={ancho ? 'Elige…' : 'Antes elige ancho'}
+          options={perfiles} hint={ancho ? 'Elige' : '—'}
           disabled={!ancho} done={!!perfil}
         />
 
         {/* Separador R */}
-        <div className="flex items-center pb-5 shrink-0 text-slate-400 font-bold text-base font-mono select-none">R</div>
+        <div className="hidden sm:flex items-center pb-5 shrink-0 text-slate-400 font-bold text-base font-mono select-none">R</div>
 
         <StepSelect
           step={3} label="Rin" suffix="pulgadas"
           value={rin} onChange={setRin}
-          options={rines} hint={perfil ? 'Elige…' : 'Antes perfil'}
+          options={rines} hint={perfil ? 'Elige' : '—'}
           disabled={!perfil} done={!!rin}
         />
       </div>
 
       {/* ── Botón buscar + preview ── */}
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <button
           onClick={handleSearch}
           disabled={!complete}
-          className={`flex items-center gap-2.5 px-6 py-3.5 rounded-full font-bold text-base transition-all ${
+          className={`w-full sm:w-auto justify-center flex items-center gap-2.5 px-6 py-3.5 rounded-full font-bold text-base transition-all ${
             complete
               ? 'bg-brand-red hover:bg-brand-redDark text-white'
               : 'bg-slate-200 text-slate-400 cursor-not-allowed'
