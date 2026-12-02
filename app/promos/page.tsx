@@ -3,16 +3,29 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'Promociones — ShopTire Ajusco',
-  description: 'Llantas Sunfull en promoción. Montaje, balanceo, válvulas y nitrógeno gratis.',
+  description: 'Llantas Compasal al mejor precio. Montaje, balanceo, válvulas y nitrógeno gratis.',
   openGraph: {
     title: '🔥 Promociones ShopTire Ajusco',
-    description: 'Llantas Sunfull al mejor precio con instalación gratis.',
-    images: ['/promos/promo1.jpg'],
+    description: 'Llantas Compasal al mejor precio con instalación gratis.',
+    images: ['/promos/compasal-r15a.jpg'],
   },
 };
 
 const WA_NUMBER = '5215570601568';
-const WA_MSG = encodeURIComponent('Hola, vi las promociones de Sunfull y me interesa cotizar 😊');
+const WA_MSG = encodeURIComponent('Hola, vi las promociones de Compasal y me interesa cotizar 😊');
+
+// Ray 2-dic: carteles Compasal. Para cambiar promos, cambia esta lista y los archivos de public/promos.
+const PROMOS = [
+  { file: 'compasal-r13.jpg', rin: '13' },
+  { file: 'compasal-r14.jpg', rin: '14' },
+  { file: 'compasal-r15a.jpg', rin: '15' },
+  { file: 'compasal-r15b.jpg', rin: '15' },
+  { file: 'compasal-r16.jpg', rin: '16' },
+  { file: 'compasal-r17.jpg', rin: '17' },
+  { file: 'compasal-r19.jpg', rin: '19' },
+  { file: 'compasal-carga.jpg', rin: '14, 15 y 16 de carga' },
+];
+const waRin = (rin: string) => `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(`Hola, vi la promoción Compasal rin ${rin}`)}`;
 const WA_LINK = `https://wa.me/${WA_NUMBER}?text=${WA_MSG}`;
 
 export default function PromosPage() {
@@ -28,49 +41,30 @@ export default function PromosPage() {
         <p className="text-gray-400 text-sm">Héroes de Padierna, CDMX · Lun–Sáb 9am–6pm</p>
       </div>
 
-      {/* Enlace Buen Fin */}
-      <div className="px-3 pb-4 max-w-lg mx-auto">
-        <a
-          href="/buen-fin"
-          className="group flex items-center justify-between gap-3 bg-[#E11D2E] hover:bg-[#c4162a] text-white font-bold rounded-xl px-5 py-3.5 shadow-lg shadow-[#E11D2E]/25 transition-all active:scale-[0.99]"
-        >
-          <span className="text-sm">🔥 Buen Fin 13–17 nov: Sunfull y Davanti</span>
-          <span className="shrink-0 text-xs whitespace-nowrap bg-[#FFD400] text-black rounded-full px-3 py-1 group-hover:bg-[#ffe14d] transition-colors">
-            Ver ofertas →
-          </span>
-        </a>
-      </div>
-
-      {/* Imágenes de promos */}
-      <div className="flex flex-col items-center gap-4 px-3 pb-6 max-w-lg mx-auto">
-        <div className="w-full rounded-xl overflow-hidden shadow-lg">
-          <Image
-            src="/promos/promo1.jpg"
-            alt="Promoción Sunfull 1"
-            width={900}
-            height={900}
-            className="w-full h-auto"
-            priority
-          />
-        </div>
-        <div className="w-full rounded-xl overflow-hidden shadow-lg">
-          <Image
-            src="/promos/promo2.jpg"
-            alt="Promoción Sunfull 2"
-            width={900}
-            height={900}
-            className="w-full h-auto"
-          />
-        </div>
-        <div className="w-full rounded-xl overflow-hidden shadow-lg">
-          <Image
-            src="/promos/promo3.jpg"
-            alt="Promoción Sunfull 3"
-            width={900}
-            height={900}
-            className="w-full h-auto"
-          />
-        </div>
+      {/* Carteles Compasal */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 px-3 pb-6 max-w-6xl mx-auto">
+        {PROMOS.map((p, i) => (
+          <div key={p.file} className="w-full rounded-xl overflow-hidden shadow-lg bg-neutral-900 flex flex-col">
+            <a href={`/promos/${p.file}`} target="_blank" rel="noopener noreferrer">
+              <Image
+                src={`/promos/${p.file}`}
+                alt={`Llantas Compasal rin ${p.rin} — ShopTire Ajusco`}
+                width={1024}
+                height={1536}
+                className="w-full h-auto"
+                priority={i < 2}
+              />
+            </a>
+            <a
+              href={waRin(p.rin)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="m-3 text-center bg-[#25D366] hover:bg-[#1ebe5c] text-white font-bold text-sm py-3 rounded-xl transition-all active:scale-95"
+            >
+              Cotizar por WhatsApp
+            </a>
+          </div>
+        ))}
       </div>
 
       {/* Botón WhatsApp sticky */}
