@@ -2,12 +2,14 @@
 
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Home, Search, Tag, Menu, X } from 'lucide-react';
+import { Home, Search, Tag, Menu, X, Calculator, ArrowRightLeft } from 'lucide-react';
 import WaIcon from './WaIcon';
 
 const LINKS = [
   { href: '/', label: 'Inicio', icon: Home },
   { href: '/catalogo', label: 'Catálogo', icon: Search },
+  { href: '/calculadora', label: 'Calculadora', icon: Calculator },
+  { href: '/equivalencias', label: 'Equivalencias', icon: ArrowRightLeft },
   { href: '/promos', label: 'Promociones', icon: Tag },
 ];
 

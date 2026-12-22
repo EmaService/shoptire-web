@@ -232,3 +232,10 @@ html { scroll-behavior: smooth; }
   background-size: 12px 12px;
   background-position: 0 0, 6px 6px;
 }
+
+/* Print: oculta chrome del sitio para cotizaciones */
+@media print {
+  header, footer, [aria-label="Escríbenos por WhatsApp"] { display: none !important; }
+  body { background: white !important; }
+  main { padding-top: 0 !important; }
+}
