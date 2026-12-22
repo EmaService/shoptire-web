@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import CalculadoraEquivalencias from './CalculadoraEquivalencias';
 
 export const metadata: Metadata = {
-  title: 'Equivalencias de llantas ? ShopTire Ajusco',
+  title: 'Equivalencias de llantas — ShopTire Ajusco',
   description: 'Compara medidas de llantas, revisa diferencias de diámetro y velocímetro, y encuentra equivalentes disponibles en ShopTire.',
 };
 

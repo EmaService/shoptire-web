@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import CalculadoraMeses from './CalculadoraMeses';
 
 export const metadata: Metadata = {
-  title: 'Calculadora de pagos ? ShopTire Ajusco',
+  title: 'Calculadora de pagos — ShopTire Ajusco',
   description: 'Calcula pagos con tarjeta a meses para tus llantas. Cotiza y manda por WhatsApp.',
 };
 
