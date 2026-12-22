@@ -1,5 +1,5 @@
-// C?lculos de equivalencia de llantas.
-// F?rmulas y umbrales seg?n WEB-BRIEF01 (ShopTire).
+// Cálculos de equivalencia de llantas.
+// Fórmulas y umbrales según WEB-BRIEF01 (ShopTire).
 
 export interface Medida {
   ancho: number;   // mm
@@ -27,7 +27,7 @@ export interface Comparacion {
   alternativa: CalculoMedida;
   diferenciaMm: number;      // alternativa - original
   diferenciaPct: number;     // sobre original
-  velocidadReal100: number;  // km/h reales cuando el veloc?metro marca 100
+  velocidadReal100: number;  // km/h reales cuando el velocímetro marca 100
   diferenciaAnchoMm: number; // alternativa - original
   veredicto: Veredicto;
   avisos: string[];
@@ -72,33 +72,33 @@ export function compararMedidas(original: Medida, alternativa: Medida): Comparac
   if (!mismoRin || absPct > 5) {
     veredicto = {
       nivel: 'no',
-      icono: '?',
+      icono: '❌',
       titulo: 'No recomendada',
       detalle: !mismoRin
         ? 'El rin es distinto al de la llanta original; no se puede montar.'
-        : `La diferencia de di?metro es de ${diferenciaPct >= 0 ? '+' : ''}${diferenciaPct.toFixed(1)}% (m?s de 5%).`,
+        : `La diferencia de diámetro es de ${diferenciaPct >= 0 ? '+' : ''}${diferenciaPct.toFixed(1)}% (más de 5%).`,
     };
   } else if (absPct <= 3) {
     veredicto = {
       nivel: 'ok',
-      icono: '?',
-      titulo: 'S? le queda',
-      detalle: `La diferencia de di?metro es de ${diferenciaPct >= 0 ? '+' : ''}${diferenciaPct.toFixed(1)}% (dentro de ?3%).`,
+      icono: '✅',
+      titulo: 'Sí le queda',
+      detalle: `La diferencia de diámetro es de ${diferenciaPct >= 0 ? '+' : ''}${diferenciaPct.toFixed(1)}% (dentro de ±3%).`,
     };
   } else {
     veredicto = {
       nivel: 'precaucion',
-      icono: '??',
-      titulo: 'Con precauci?n',
-      detalle: `La diferencia de di?metro es de ${diferenciaPct >= 0 ? '+' : ''}${diferenciaPct.toFixed(1)}% (entre 3% y 5%). Revisa que no roce y considera el cambio en el veloc?metro.`,
+      icono: '⚠️',
+      titulo: 'Con precaución',
+      detalle: `La diferencia de diámetro es de ${diferenciaPct >= 0 ? '+' : ''}${diferenciaPct.toFixed(1)}% (entre 3% y 5%). Revisa que no roce y considera el cambio en el velocímetro.`,
     };
   }
 
   const avisos: string[] = [];
   if (Math.abs(diferenciaAnchoMm) > 20) {
-    avisos.push('Revisar que no roce con salpicadera o suspensi?n y que el rin la soporte.');
+    avisos.push('Revisar que no roce con salpicadera o suspensión y que el rin la soporte.');
   }
-  avisos.push('Respeta el ?ndice de carga y velocidad de la original o mayor.');
+  avisos.push('Respeta el índice de carga y velocidad de la original o mayor.');
 
   return {
     original: o,
@@ -112,7 +112,7 @@ export function compararMedidas(original: Medida, alternativa: Medida): Comparac
   };
 }
 
-/** Genera medidas candidatas del mismo rin dentro de ?3%, anchos de 10 en 10, perfiles de 5 en 5, ?40mm de ancho. */
+/** Genera medidas candidatas del mismo rin dentro de ±3%, anchos de 10 en 10, perfiles de 5 en 5, ±40mm de ancho. */
 export function generarCandidatas(original: Medida): Medida[] {
   const base = calcularMedida(original);
   const candidatos: Medida[] = [];

@@ -1,10 +1,10 @@
 // Tasas de Mercado Pago para pagos diferidos.
-// Fuente: /home/ubuntu/llantera-agente/lib/meses-mp.js (bot de WhatsApp, decisi?n de Ray 12-dic).
-// Si las tasas cambian en el bot, se deben actualizar aqu? tambi?n. NO usar otras tasas.
+// Fuente: /home/ubuntu/llantera-agente/lib/meses-mp.js (bot de WhatsApp, decisión de Ray 12-dic).
+// Si las tasas cambian en el bot, se deben actualizar aquí también. NO usar otras tasas.
 
 export const COMISION_MP = 2.52; // % que se cobra siempre que se paga con tarjeta
 
-// Tasas por plazo (ya con IVA), adem?s de la comisi?n.
+// Tasas por plazo (ya con IVA), además de la comisión.
 export const TASAS_PLAZO_MP: Record<number, number> = {
   3: 3.25,
   6: 5.34,
@@ -29,7 +29,7 @@ export function porcentajeMp(plazo: Plazo): number {
 export interface ResultadoCalculo {
   total: number;
   mensualidad: number | null; // null si no es a meses
-  pagos: number; // 1 para contado/una exhibici?n, N para meses
+  pagos: number; // 1 para contado/una exhibición, N para meses
   porcentajeAplicado: number;
 }
 
@@ -66,6 +66,6 @@ export function formatoMXN(n: number): string {
 
 export function etiquetaPlazo(tipo: TipoPago, plazo: Plazo | null): string {
   if (tipo === 'contado') return 'Contado (efectivo/transferencia)';
-  if (tipo === 'tarjeta_1') return 'Tarjeta en una sola exhibici?n';
+  if (tipo === 'tarjeta_1') return 'Tarjeta en una sola exhibición';
   return `Tarjeta a ${plazo} meses`;
 }
