@@ -61,11 +61,8 @@ export default function CalculadoraMeses({ initialMedida, initialModelo, initial
   // Cálculo
   const [cantidad, setCantidad] = useState(inicialCantidad);
   const [monto, setMonto] = useState<number>(inicialMonto);
-  const [terminal, setTerminal] = useState<'mp' | 'otra'>('mp');
   const [tipoPago, setTipoPago] = useState<TipoPago>('meses');
   const [plazo, setPlazo] = useState<Plazo>(6);
-  const [porcentaje, setPorcentaje] = useState<string>(String(porcentajeMp(6)));
-  const [porcentajeEditado, setPorcentajeEditado] = useState(false);
 
   // Cotización
   const [nombreCliente, setNombreCliente] = useState('');
@@ -116,43 +113,13 @@ export default function CalculadoraMeses({ initialMedida, initialModelo, initial
     }
   }, [cantidad, llantaSel, modoLlanta]);
 
-  // Auto-llenar porcentaje MP al cambiar plazo/tipo/terminal (salvo edición manual)
-  useEffect(() => {
-    if (terminal !== 'mp') return;
-    if (porcentajeEditado) return;
-    if (tipoPago === 'contado') {
-      setPorcentaje('0');
-    } else if (tipoPago === 'tarjeta_1') {
-      setPorcentaje(String(COMISION_MP));
-    } else {
-      setPorcentaje(String(porcentajeMp(plazo)));
-    }
-  }, [terminal, tipoPago, plazo, porcentajeEditado]);
-
-  // Cuando cambia plazo o tipo o terminal a MP, resetear edición manual
   function onCambioPlazo(nuevoTipo: TipoPago, nuevoPlazo: Plazo | null) {
     setTipoPago(nuevoTipo);
     if (nuevoPlazo) setPlazo(nuevoPlazo);
-    setPorcentajeEditado(false);
   }
 
-  function onCambioTerminal(t: 'mp' | 'otra') {
-    setTerminal(t);
-    setPorcentajeEditado(false);
-    if (t === 'mp') {
-      if (tipoPago === 'contado') setPorcentaje('0');
-      else if (tipoPago === 'tarjeta_1') setPorcentaje(String(COMISION_MP));
-      else setPorcentaje(String(porcentajeMp(plazo)));
-    }
-    // si cambia a otra, mantiene el valor actual para que lo edite
-  }
-
-  function onCambioPorcentaje(v: string) {
-    setPorcentaje(v);
-    setPorcentajeEditado(true);
-  }
-
-  const porcentajeNum = Math.max(0, parseFloat(porcentaje) || 0);
+  // Porcentaje interno (no se muestra al cliente): siempre Mercado Pago.
+  const porcentajeNum = tipoPago === 'contado' ? 0 : tipoPago === 'tarjeta_1' ? COMISION_MP : porcentajeMp(plazo);
 
   const resultado = useMemo(
     () => calcularTotal(monto, tipoPago, tipoPago === 'meses' ? plazo : null, porcentajeNum),
@@ -166,14 +133,9 @@ export default function CalculadoraMeses({ initialMedida, initialModelo, initial
   const filasTabla = useMemo(() => {
     const filas: { label: string; total: number; mensualidad: number | null; pagos: number; tipo: TipoPago; plazo: Plazo | null; pct: number }[] = [];
     const pctPara = (tp: TipoPago, pl: Plazo | null) => {
-      if (terminal === 'mp') {
-        if (tp === 'contado') return 0;
-        if (tp === 'tarjeta_1') return COMISION_MP;
-        return pl ? porcentajeMp(pl) : 0;
-      }
-      // otra terminal: usa el porcentaje ingresado
       if (tp === 'contado') return 0;
-      return porcentajeNum;
+      if (tp === 'tarjeta_1') return COMISION_MP;
+      return pl ? porcentajeMp(pl) : 0;
     };
     const push = (label: string, tp: TipoPago, pl: Plazo | null) => {
       const pct = pctPara(tp, pl);
@@ -184,7 +146,7 @@ export default function CalculadoraMeses({ initialMedida, initialModelo, initial
     push('Tarjeta en una sola exhibición', 'tarjeta_1', null);
     for (const p of PLAZOS) push(`${p} meses`, 'meses', p);
     return filas;
-  }, [monto, terminal, porcentajeNum]);
+  }, [monto]);
 
   function nombreLlanta(): string {
     if (modoLlanta === 'catalogo' && llantaSel) {
@@ -206,7 +168,7 @@ export default function CalculadoraMeses({ initialMedida, initialModelo, initial
     }
     const p = plazo;
     const etiqueta = p === 3 ? `Pago con tarjeta a ${p} meses sin intereses` : `Pago diferido con tarjeta a ${p} meses`;
-    return `${etiqueta}: ${formatoMXN(resultado.total)} â†’ ${p} pagos de ${formatoMXN(resultado.mensualidad ?? 0)}`;
+    return `${etiqueta}: ${formatoMXN(resultado.total)} → ${p} pagos de ${formatoMXN(resultado.mensualidad ?? 0)}`;
   }
 
   function textoCotizacion(): string {
@@ -362,41 +324,6 @@ export default function CalculadoraMeses({ initialMedida, initialModelo, initial
       <div className="bg-white rounded-card shadow-soft p-5 sm:p-6 space-y-5 print:hidden">
         <h2 className="font-heading font-bold text-lg text-brand-ink">Forma de pago</h2>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-sm font-semibold text-slate-700 mb-1.5">Terminal</label>
-            <select
-              value={terminal}
-              onChange={(e) => onCambioTerminal(e.target.value as 'mp' | 'otra')}
-              className="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-brand-red min-h-[44px]"
-            >
-              <option value="mp">Mercado Pago</option>
-              <option value="otra">Otra terminal</option>
-            </select>
-          </div>
-          <div>
-            <label className="block text-sm font-semibold text-slate-700 mb-1.5">
-              Porcentaje total {terminal === 'mp' ? '(Mercado Pago)' : '(manual)'}
-            </label>
-            <div className="relative">
-              <input
-                type="number"
-                min={0}
-                step="0.01"
-                value={porcentaje}
-                onChange={(e) => onCambioPorcentaje(e.target.value)}
-                className="w-full px-4 py-3 pr-10 rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-red min-h-[44px]"
-              />
-              <span className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 font-semibold">%</span>
-            </div>
-            <p className="text-xs text-slate-500 mt-1">
-              {terminal === 'mp'
-                ? 'Se llena solo según el plazo. Puedes ajustarlo a mano para un caso puntual.'
-                : 'Escribe el porcentaje total que cobra tu terminal para este plazo.'}
-            </p>
-          </div>
-        </div>
-
         <div>
           <p className="block text-sm font-semibold text-slate-700 mb-2">Plazo</p>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
@@ -454,7 +381,7 @@ export default function CalculadoraMeses({ initialMedida, initialModelo, initial
           </div>
         </div>
         <p className="text-xs text-white/60 mt-4 print:text-slate-500">
-          Cálculo con porcentaje total del {porcentajeNum.toFixed(2)}%. Precios con IVA incluido.
+          Precios con IVA incluido.
         </p>
       </div>
 
@@ -462,14 +389,13 @@ export default function CalculadoraMeses({ initialMedida, initialModelo, initial
       <div className="bg-white rounded-card shadow-soft p-5 sm:p-6 print:hidden">
         <h2 className="font-heading font-bold text-lg text-brand-ink mb-1">Comparativa de plazos</h2>
         <p className="text-sm text-slate-500 mb-4">
-          {terminal === 'mp' ? 'Tasas de Mercado Pago.' : `Otra terminal (mismo porcentaje ${porcentajeNum.toFixed(2)}% aplicado a cada opción con tarjeta).`} Monto base: {formatoMXN(resultadoContado)}.
+          Monto base de contado: {formatoMXN(resultadoContado)}.
         </p>
         <div className="overflow-x-auto">
           <table className="w-full text-sm min-w-[520px]">
             <thead>
               <tr className="border-b border-slate-200 text-left text-slate-500">
                 <th className="py-2 pr-3 font-semibold">Plazo</th>
-                <th className="py-2 pr-3 font-semibold">Porcentaje</th>
                 <th className="py-2 pr-3 font-semibold">Total</th>
                 <th className="py-2 pr-3 font-semibold">Mensualidad</th>
                 <th className="py-2 font-semibold">Diferencia</th>
@@ -485,7 +411,6 @@ export default function CalculadoraMeses({ initialMedida, initialModelo, initial
                       {f.label}
                       {activo && <span className="ml-2 text-[10px] uppercase tracking-wide bg-brand-red text-white px-2 py-0.5 rounded-full">Seleccionado</span>}
                     </td>
-                    <td className="py-3 pr-3 tabular">{f.pct.toFixed(2)}%</td>
                     <td className="py-3 pr-3 font-semibold tabular">{formatoMXN(f.total)}</td>
                     <td className="py-3 pr-3 tabular">{f.mensualidad ? `${f.pagos} de ${formatoMXN(f.mensualidad)}` : '—'}</td>
                     <td className="py-3 tabular text-slate-600">{dif > 0 ? `+${formatoMXN(dif)}` : '—'}</td>
