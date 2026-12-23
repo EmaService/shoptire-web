@@ -521,6 +521,10 @@ export default function CalculadoraEquivalencias({ initialMedida, initialVista }
             </span>
           </div>
 
+          <p className="text-xs text-slate-500">
+            Alturas aproximadas de un coche típico; el movimiento del dibujo está exagerado para que se note.
+          </p>
+
           {medidasError && (
             <p className="text-sm text-slate-600 bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3">
               No pudimos consultar la existencia en este momento. Pregúntanos por WhatsApp y te confirmamos al instante.

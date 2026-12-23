@@ -16,6 +16,195 @@ function clamp(n: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, n));
 }
 
+const SEDAN_CUERPO_D =
+  'M40 150 C40 128 52 118 80 114 L170 106 C200 80 240 58 300 54 L400 54 C440 56 470 78 505 104 L580 112 C600 115 610 126 610 142 L610 166 L528 166 A50 50 0 0 0 428 166 L208 166 A50 50 0 0 0 108 166 L46 166 C42 162 40 158 40 150 Z';
+const CAMIONETA_CUERPO_D =
+  'M36 140 L36 96 C36 84 44 78 58 76 L108 72 L150 36 C156 30 164 28 174 28 L470 28 C484 28 492 34 500 44 L534 82 L590 90 C604 92 612 102 612 116 L612 150 L532 150 A56 56 0 0 0 420 150 L216 150 A56 56 0 0 0 104 150 L42 150 C38 148 36 144 36 140 Z';
+
+interface IdsCoche {
+  pintura: string;
+  vidrio: string;
+  bajos: string;
+  sombra: string;
+  rin: string;
+}
+
+function DefsCoche({ ids }: { ids: IdsCoche }) {
+  return (
+    <defs>
+      <linearGradient id={ids.pintura} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#e8edf3" />
+        <stop offset="0.45" stopColor="#cfd8e3" />
+        <stop offset="1" stopColor="#9aa8b8" />
+      </linearGradient>
+      <linearGradient id={ids.vidrio} x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stopColor="#bfe3f7" />
+        <stop offset="1" stopColor="#5f8fb3" />
+      </linearGradient>
+      <linearGradient id={ids.bajos} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#3b4250" />
+        <stop offset="1" stopColor="#1c2028" />
+      </linearGradient>
+      <radialGradient id={ids.sombra} cx="0.5" cy="0.5" r="0.5">
+        <stop offset="0" stopColor="#000" stopOpacity="0.28" />
+        <stop offset="1" stopColor="#000" stopOpacity="0" />
+      </radialGradient>
+      <radialGradient id={ids.rin} cx="0.5" cy="0.5" r="0.5">
+        <stop offset="0" stopColor="#f3f4f6" />
+        <stop offset="1" stopColor="#9ca3af" />
+      </radialGradient>
+    </defs>
+  );
+}
+
+// Rueda del dibujo aprobado (vista.html): banda con muescas, costado, rin con 5 rayos y centro.
+function RuedaCoche({ cx, cy, r, rinId }: { cx: number; cy: number; r: number; rinId: string }) {
+  const rin = r * 0.58;
+  const muescas = Array.from({ length: 28 }, (_, i) => {
+    const a = (i / 28) * Math.PI * 2;
+    return {
+      x1: cx + Math.cos(a) * (r - 1),
+      y1: cy + Math.sin(a) * (r - 1),
+      x2: cx + Math.cos(a) * (r - 6),
+      y2: cy + Math.sin(a) * (r - 6),
+    };
+  });
+  const rayos = Array.from({ length: 5 }, (_, i) => {
+    const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
+    return `M${cx} ${cy} L${cx + Math.cos(a - 0.22) * rin * 0.92} ${cy + Math.sin(a - 0.22) * rin * 0.92} L${cx + Math.cos(a + 0.22) * rin * 0.92} ${cy + Math.sin(a + 0.22) * rin * 0.92} Z`;
+  });
+  return (
+    <g>
+      <circle cx={cx} cy={cy} r={r} fill="#1f2937" />
+      {muescas.map((m, i) => (
+        <line key={i} x1={m.x1} y1={m.y1} x2={m.x2} y2={m.y2} stroke="#4b5563" strokeWidth="2" />
+      ))}
+      <circle cx={cx} cy={cy} r={r * 0.8} fill="#374151" />
+      <circle cx={cx} cy={cy} r={rin} fill={`url(#${rinId})`} stroke="#6b7280" strokeWidth="1.5" />
+      {rayos.map((d, i) => (
+        <path key={i} d={d} fill="#8b95a3" />
+      ))}
+      <circle cx={cx} cy={cy} r={rin * 0.22} fill="#4b5563" />
+    </g>
+  );
+}
+
+// Regla al piso: flecha vertical doble en verde, de la parte baja de la carrocería (ya movida) al piso.
+function ReglaPiso({ x, desdeY, piso }: { x: number; desdeY: number; piso: number }) {
+  return (
+    <g stroke="#0f766e" strokeWidth="2" fill="none">
+      <line x1={x} y1={desdeY} x2={x} y2={piso} />
+      <path d={`M${x - 5} ${desdeY + 6} L${x} ${desdeY} L${x + 5} ${desdeY + 6} M${x - 5} ${piso - 6} L${x} ${piso} L${x + 5} ${piso - 6}`} />
+    </g>
+  );
+}
+
+// Dibujos aprobados en docs/briefs/coches-equivalencias/ (WEB-BRIEF06), sin rediseñar:
+// la carrocería es el SVG tal cual; solo se le pone prefijo único a los ids de gradiente.
+function CocheSedan({ dy }: { dy: number }) {
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
+  const ids: IdsCoche = {
+    pintura: `pintura${uid}`,
+    vidrio: `vidrio${uid}`,
+    bajos: `bajos${uid}`,
+    sombra: `sombra${uid}`,
+    rin: `rin${uid}`,
+  };
+  return (
+    <svg
+      viewBox="0 0 640 240"
+      className="w-full h-auto"
+      role="img"
+      aria-label="Dibujo de un sedán con la altura de la alternativa comparada con la original"
+      preserveAspectRatio="xMidYMid meet"
+    >
+      <DefsCoche ids={ids} />
+      <line x1="10" y1="212" x2="630" y2="212" stroke="#9ca3af" strokeWidth="2" />
+      <ellipse cx="318" cy="213" rx="290" ry="9" fill={`url(#${ids.sombra})`} />
+      <g transform={`translate(0 ${dy})`}>
+        <path d="M70 168 L590 168 L585 182 L76 182 Z" fill={`url(#${ids.bajos})`} />
+        <path fill={`url(#${ids.pintura})`} stroke="#2b3340" strokeWidth="2.5" strokeLinejoin="round" d={SEDAN_CUERPO_D} />
+        <path d="M60 128 L600 128" stroke="#ffffff" strokeOpacity="0.55" strokeWidth="2" />
+        <path d="M58 140 L606 140" stroke="#7b8a9c" strokeOpacity="0.5" strokeWidth="1.2" />
+        <path fill={`url(#${ids.vidrio})`} stroke="#2b3340" strokeWidth="2" d="M192 104 C220 82 252 66 298 64 L330 64 L330 104 Z" />
+        <path fill={`url(#${ids.vidrio})`} stroke="#2b3340" strokeWidth="2" d="M342 64 L398 64 C432 66 458 82 486 104 L342 104 Z" />
+        <rect x="330" y="62" width="12" height="44" fill="#2b3340" />
+        <path d="M206 108 L206 162 M338 108 L338 162 M468 108 L470 150" stroke="#2b3340" strokeOpacity="0.6" strokeWidth="1.6" fill="none" />
+        <rect x="290" y="118" width="22" height="5" rx="2.5" fill="#2b3340" opacity="0.7" />
+        <rect x="422" y="118" width="22" height="5" rx="2.5" fill="#2b3340" opacity="0.7" />
+        <path d="M470 104 L474 95 L488 95 L490 105 Z" fill="#2b3340" />
+        <path d="M582 118 L606 124 L606 136 L586 132 Z" fill="#fff4c2" stroke="#2b3340" strokeWidth="1.5" />
+        <path d="M44 124 L62 120 L62 134 L44 138 Z" fill="#e11d2e" stroke="#2b3340" strokeWidth="1.5" />
+        <path d="M590 152 L612 150 L612 166 L590 166 Z" fill="#2b3340" opacity="0.85" />
+        <path d="M38 152 L60 152 L60 166 L44 166 Z" fill="#2b3340" opacity="0.85" />
+        <path d="M109 166 A49 49 0 0 1 207 166 Z" fill="#141820" />
+        <path d="M429 166 A49 49 0 0 1 527 166 Z" fill="#141820" />
+      </g>
+      {dy !== 0 && (
+        <path d={SEDAN_CUERPO_D} fill="none" stroke={MARCA} strokeWidth="1.6" strokeDasharray="6 4" strokeLinejoin="round" opacity={0.7} />
+      )}
+      <RuedaCoche cx={158} cy={170} r={42} rinId={ids.rin} />
+      <RuedaCoche cx={478} cy={170} r={42} rinId={ids.rin} />
+      <ReglaPiso x={318} desdeY={182 + dy} piso={212} />
+    </svg>
+  );
+}
+
+function CocheCamioneta({ dy }: { dy: number }) {
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
+  const ids: IdsCoche = {
+    pintura: `pintura${uid}`,
+    vidrio: `vidrio${uid}`,
+    bajos: `bajos${uid}`,
+    sombra: `sombra${uid}`,
+    rin: `rin${uid}`,
+  };
+  return (
+    <svg
+      viewBox="0 0 640 240"
+      className="w-full h-auto"
+      role="img"
+      aria-label="Dibujo de una camioneta con la altura de la alternativa comparada con la original"
+      preserveAspectRatio="xMidYMid meet"
+    >
+      <DefsCoche ids={ids} />
+      <line x1="10" y1="212" x2="630" y2="212" stroke="#9ca3af" strokeWidth="2" />
+      <ellipse cx="318" cy="213" rx="290" ry="9" fill={`url(#${ids.sombra})`} />
+      <g transform={`translate(0 ${dy})`}>
+        <path d="M70 152 L588 152 L582 166 L76 166 Z" fill={`url(#${ids.bajos})`} />
+        <path fill={`url(#${ids.pintura})`} stroke="#2b3340" strokeWidth="2.5" strokeLinejoin="round" d={CAMIONETA_CUERPO_D} />
+        <path d="M44 106 L606 106" stroke="#ffffff" strokeOpacity="0.55" strokeWidth="2" />
+        <path d="M42 122 L610 122" stroke="#7b8a9c" strokeOpacity="0.5" strokeWidth="1.2" />
+        <path fill={`url(#${ids.vidrio})`} stroke="#2b3340" strokeWidth="2" d="M124 72 L160 40 L238 40 L238 72 Z" />
+        <path fill={`url(#${ids.vidrio})`} stroke="#2b3340" strokeWidth="2" d="M250 40 L360 40 L360 72 L250 72 Z" />
+        <path fill={`url(#${ids.vidrio})`} stroke="#2b3340" strokeWidth="2" d="M372 40 L466 40 C476 40 482 44 488 52 L512 80 L372 76 Z" />
+        <rect x="238" y="38" width="12" height="36" fill="#2b3340" />
+        <rect x="360" y="38" width="12" height="40" fill="#2b3340" />
+        <path d="M170 24 L470 24" stroke="#2b3340" strokeWidth="4" strokeLinecap="round" />
+        <path d="M244 76 L244 146 M366 78 L366 146 M500 84 L500 140" stroke="#2b3340" strokeOpacity="0.6" strokeWidth="1.6" fill="none" />
+        <rect x="316" y="94" width="24" height="5" rx="2.5" fill="#2b3340" opacity="0.7" />
+        <rect x="436" y="94" width="24" height="5" rx="2.5" fill="#2b3340" opacity="0.7" />
+        <path d="M496 80 L499 68 L513 68 L515 81 Z" fill="#2b3340" />
+        <path d="M584 96 L610 102 L610 116 L588 112 Z" fill="#fff4c2" stroke="#2b3340" strokeWidth="1.5" />
+        <path d="M38 88 L56 86 L56 108 L38 110 Z" fill="#e11d2e" stroke="#2b3340" strokeWidth="1.5" />
+        <path d="M586 132 L614 130 L614 150 L586 150 Z" fill="#2b3340" opacity="0.85" />
+        <path d="M34 130 L62 130 L62 150 L40 150 Z" fill="#2b3340" opacity="0.85" />
+        <path d="M100 150 A60 60 0 0 1 220 150" fill="none" stroke="#2b3340" strokeWidth="6" />
+        <path d="M416 150 A60 60 0 0 1 536 150" fill="none" stroke="#2b3340" strokeWidth="6" />
+        <path d="M105 150 A55 55 0 0 1 215 150 Z" fill="#141820" />
+        <path d="M421 150 A55 55 0 0 1 531 150 Z" fill="#141820" />
+      </g>
+      {dy !== 0 && (
+        <path d={CAMIONETA_CUERPO_D} fill="none" stroke={MARCA} strokeWidth="1.6" strokeDasharray="6 4" strokeLinejoin="round" opacity={0.7} />
+      )}
+      <RuedaCoche cx={160} cy={164} r={48} rinId={ids.rin} />
+      <RuedaCoche cx={476} cy={164} r={48} rinId={ids.rin} />
+      <ReglaPiso x={318} desdeY={166 + dy} piso={212} />
+    </svg>
+  );
+}
+
+
 function DibujoLlanta({
   original,
   alternativa,
@@ -59,10 +248,10 @@ function DibujoLlanta({
   // Lupa ×6 del borde superior: con ambas apoyadas en el piso, la separación
   // entre los bordes arriba es |dif. de diámetro|.
   const sepMm = Math.abs(difDiamMm);
-  const sepDraw = clamp(sepMm * S * 6, 0, 84);
+  const sepDraw = clamp(sepMm * S * 6, 0, 72);
   const lupaX = cx + 118;
-  const lupaY = topMin - 104;
-  const lupaR = 84;
+  const lupaY = topMin - 100;
+  const lupaR = 92;
   const yAltLine = lupaY + (dAlt >= dOrig ? -sepDraw / 2 : sepDraw / 2);
   const yOrigLine = lupaY + (dAlt >= dOrig ? sepDraw / 2 : -sepDraw / 2);
 
@@ -158,40 +347,11 @@ function DibujoLlanta({
   const captionFrente =
     difAnchoMm > 2 ? 'Más ancha = pisa más piso' : difAnchoMm < -2 ? 'Más angosta = un poco más ligera' : 'Igual de ancha que la tuya';
 
-  // --- Mini-coche (solo vista cliente): las llantas nunca se mueven del piso;
-  // lo único que sube o baja es la carrocería (desplazamiento = cambio × 1.5 px,
-  // tope ±8 px, 0 si el cambio es menor a 1 mm), dejando siempre un hueco de
-  // salpicadera de 2 a 6 px sobre la llanta.
-  const sueloMini = 196;
-  const radioBase = 40;
-  const deltaRadio = dOrig > 0 ? clamp(radioBase * (dAlt / dOrig - 1) * 3, -4, 4) : 0;
-  const rRueda = radioBase + deltaRadio;
-  const desplBase = Math.abs(cambioAlturaMm) < 1 ? 0 : clamp(-cambioAlturaMm * 1.5, -8, 8);
-  let dyCoche = desplBase;
-  const archTop0 = sueloMini - 2 * radioBase - 4; // hueco de 4 px sobre la llanta original
-  const hueco = sueloMini - 2 * rRueda - (archTop0 + dyCoche);
-  if (hueco < 2) dyCoche -= 2 - hueco;
-  else if (hueco > 6) dyCoche += hueco - 6;
-  const mostrarFantasma = desplBase !== 0;
-  const textoCoche =
-    Math.abs(cambioAlturaMm) < 0.75
-      ? 'Tu coche queda prácticamente igual'
-      : cambioAlturaMm > 0
-        ? `Tu coche queda ${Math.round(cambioAlturaMm)} mm más alto`
-        : `Tu coche queda ${Math.round(Math.abs(cambioAlturaMm))} mm más bajo`;
-  // Carrocería con arcos de salpicadera de radio 44 sobre las ruedas originales (centros x=88 y x=262, y=156).
-  const cuerpoCoche = [
-    'M 24 172',
-    'L 30 142 Q 34 130 60 128',
-    'L 112 124 Q 138 98 178 94',
-    'L 226 96 Q 258 100 278 120',
-    'L 306 132 Q 334 138 340 154',
-    'L 338 172',
-    'L 303 172 A 44 44 0 0 0 221 172',
-    'L 129 172 A 44 44 0 0 0 47 172',
-    'Z',
-  ].join(' ');
-
+  // --- Mini-coche (solo vista cliente, WEB-BRIEF06): dibujos aprobados sedan/camioneta
+  // según la medida ORIGINAL; solo se mueve la carrocería (tope ±8, 0 si el cambio < 1 mm).
+  const esCamioneta = (original.medida.ancho >= 235 && original.medida.perfil >= 60) || dOrig >= 700;
+  const alturaTipicaCm = esCamioneta ? 21 : 15;
+  const dyCoche = Math.abs(cambioAlturaMm) < 1 ? 0 : clamp(-cambioAlturaMm * 1.5, -8, 8);
   const estiloAnim = { '--dibujo-desde': (dOrig > 0 && dAlt > 0 ? dOrig / dAlt : 1).toFixed(4) } as CSSProperties;
 
   return (
@@ -325,9 +485,9 @@ function DibujoLlanta({
         {sepMm >= 2 ? (
           <text
             x={lupaX}
-            y={lupaY + sepDraw / 2 + 36}
+            y={lupaY + sepDraw / 2 + 32}
             textAnchor="middle"
-            fontSize="27"
+            fontSize="24"
             fontWeight="700"
             fill={TINTA}
             stroke="#ffffff"
@@ -338,10 +498,10 @@ function DibujoLlanta({
           </text>
         ) : (
           <>
-            <text x={lupaX} y={lupaY + 22} textAnchor="middle" fontSize="25" fontWeight="700" fill={TINTA} textLength="148" lengthAdjust="spacingAndGlyphs">
+            <text x={lupaX} y={lupaY + 22} textAnchor="middle" fontSize="24" fontWeight="700" fill={TINTA} textLength="140" lengthAdjust="spacingAndGlyphs">
               prácticamente
             </text>
-            <text x={lupaX} y={lupaY + 56} textAnchor="middle" fontSize="25" fontWeight="700" fill={TINTA}>
+            <text x={lupaX} y={lupaY + 56} textAnchor="middle" fontSize="24" fontWeight="700" fill={TINTA}>
               igual
             </text>
           </>
@@ -418,84 +578,33 @@ function DibujoLlanta({
           )}
         </svg>
 
-        {/* Mini-coche de altura (solo vista cliente): llantas fijas al piso, solo se mueve la carrocería */}
+        {/* Mini-coche de altura (solo vista cliente): dibujo aprobado, textos en HTML debajo */}
         {!mecanico && (
-          <svg
-            viewBox="0 0 400 238"
-            className="flex-1 min-w-[260px] w-full h-auto"
-            role="img"
-            aria-label="Dibujo de un coche con la altura de la alternativa comparada con la original"
-            preserveAspectRatio="xMidYMid meet"
-          >
-            <line x1="6" y1="196" x2="394" y2="196" stroke="#9ca3af" strokeWidth="3" />
-            {/* Fantasma: solo el contorno de la carrocería en su posición original (sin llantas ni ventanas) */}
-            {mostrarFantasma && (
-              <path
-                d={cuerpoCoche}
-                transform="translate(16 0)"
-                fill="none"
-                stroke={MARCA}
-                strokeWidth="2"
-                strokeDasharray="9 7"
-                strokeLinejoin="round"
-                opacity={0.6}
-              />
-            )}
-            {/* Carrocería subida/bajada con sus arcos de salpicadera */}
-            <g transform={`translate(16 ${dyCoche})`}>
-              <path d={cuerpoCoche} fill="#e2e8f0" stroke="#374151" strokeWidth="4" strokeLinejoin="round" />
-              <path d="M 150 121 Q 172 102 200 101 L 224 103 Q 248 107 264 121 L 150 121 Z" fill="#bae6fd" stroke="#94a3b8" strokeWidth="3" strokeLinejoin="round" />
-              <path d="M 198 124 L 202 168" stroke="#94a3b8" strokeWidth="3" />
-              <path d="M 216 134 L 230 134" stroke="#94a3b8" strokeWidth="4" strokeLinecap="round" />
-              <path d="M 324 144 L 336 148" stroke="#f59e0b" strokeWidth="5" strokeLinecap="round" />
-            </g>
-            {/* Llantas encima, siempre completas y tocando el piso (crecen/encogen según la alternativa) */}
-            {[
-              { x: 278 },
-              { x: 104 },
-            ].map((rueda, i) => (
-              <g key={i}>
-                <circle cx={rueda.x} cy={sueloMini - rRueda} r={rRueda} fill="#1f2937" />
-                <circle cx={rueda.x} cy={sueloMini - rRueda} r={rRueda * 0.55} fill={`url(#${gradId})`} stroke="#6b7280" strokeWidth="3" />
-                <circle cx={rueda.x} cy={sueloMini - rRueda} r={Math.max(5, rRueda * 0.17)} fill="#d1d5db" stroke="#6b7280" strokeWidth="2" />
-              </g>
-            ))}
-            {/* Flechita de altura a la derecha del coche */}
-            {Math.abs(cambioAlturaMm) >= 1 && (
-              <>
-                <text
-                  x="378"
-                  y="106"
-                  textAnchor="middle"
-                  fontSize="21"
-                  fontWeight="700"
-                  fill={cambioAlturaMm > 0 ? '#047857' : '#b45309'}
-                  textLength="44"
-                  lengthAdjust="spacingAndGlyphs"
-                >
-                  {`${Math.round(Math.abs(cambioAlturaMm))} mm`}
-                </text>
-                <line x1="378" y1="124" x2="378" y2="154" stroke={cambioAlturaMm > 0 ? '#047857' : '#b45309'} strokeWidth="4" strokeLinecap="round" />
-                {cambioAlturaMm > 0 ? (
-                  <path d="M 378 116 L 370 130 L 386 130 Z" fill="#047857" />
-                ) : (
-                  <path d="M 378 162 L 370 148 L 386 148 Z" fill="#b45309" />
-                )}
-              </>
-            )}
-            <text
-              x="200"
-              y="226"
-              textAnchor="middle"
-              fontSize="26"
-              fontWeight="600"
-              fill={TINTA}
-              textLength="340"
-              lengthAdjust="spacingAndGlyphs"
-            >
-              {textoCoche}
-            </text>
-          </svg>
+          <div className="flex-1 min-w-[260px]">
+            {esCamioneta ? <CocheCamioneta dy={dyCoche} /> : <CocheSedan dy={dyCoche} />}
+            <p className="text-center text-slate-700 leading-relaxed mt-1">
+              {Math.abs(cambioAlturaMm) < 1 ? (
+                'Tu coche queda prácticamente igual'
+              ) : (
+                <>
+                  Tu coche queda{' '}
+                  <strong className="text-brand-ink">
+                    {Math.round(Math.abs(cambioAlturaMm))} mm {cambioAlturaMm > 0 ? 'más alto' : 'más bajo'}
+                  </strong>
+                </>
+              )}
+            </p>
+            <p className="text-center text-sm text-slate-500 leading-relaxed">
+              {Math.abs(cambioAlturaMm) < 1 ? (
+                <>Del piso a tu coche: {alturaTipicaCm.toFixed(1)} cm, sin cambio</>
+              ) : (
+                <>
+                  Del piso a tu coche: {alturaTipicaCm.toFixed(1)} cm →{' '}
+                  <strong className="text-brand-ink">{(alturaTipicaCm + cambioAlturaMm / 10).toFixed(1)} cm</strong>
+                </>
+              )}
+            </p>
+          </div>
         )}
           </div>
         </div>
