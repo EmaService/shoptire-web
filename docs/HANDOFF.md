@@ -164,3 +164,151 @@ $670
 ```
 
 - Comprobación en el HTML público: `$611` (1), `$625` (5), `$646` (1), `$670` (1); `Porcentaje total` 0, `Otra terminal` 0, `Tasas de Mercado Pago` 0, patrones `número%` 0.
+
+---
+
+# WEB-BRIEF03 — Equivalencias 2.0 — reporte
+
+**Fecha:** 2026-12-23
+**Repo:** `shoptire-web` (VPS, `/home/ema/shoptire-web`, rama `master`, sin push)
+**Brief:** `docs/briefs/WEB-BRIEF03-EQUIVALENCIAS-2.md`
+**Página:** https://tienda.62-169-16-78.sslip.io/equivalencias
+
+## Commit
+
+- `de0fa37b341851a047917cadcfdb9cb7083a8f45` (`de0fa37`) — `feat(equivalencias): alternativas automaticas con vista cliente y mecanico (WEB-BRIEF03)` (4 archivos, +1081/-283)
+  - `lib/medidas-equivalencia.ts`: circunferencia y vueltas por km; comparación con `difDiametroMm/Pct`, `difAnchoMm`, `difCostadoMm`, `cambioAlturaCocheMm`, velocidad real, `rinRecomendado` (ancho × 0.70/0.85 ÷ 25.4, redondeo a 0.5"); semáforo único con constantes `UMBRAL_VERDE_PCT=2.5`, `UMBRAL_VERDE_ANCHO_MM=20`, `UMBRAL_AMARILLO_PCT=4`, `UMBRAL_AMARILLO_ANCHO_MM=30` (las rojas no salen en la lista, solo en la comparación manual); `textoCliente()` en cm con 1 decimal y "prácticamente igual" si la diferencia es < 0.3 cm, sin `%`, "perfil", "diámetro", "índice" ni "aspect ratio"; `alternativas(original, {incluirOtroRin, existentes})` (ancho 135–335 de 10 en 10, perfil 25–85 de 5 en 5, |dif| ≤ 4 %, ancho ≤ 30 mm, puntaje `|pct|×10 + |ancho|/10` +5 sin existencia; devuelve el arreglo completo ordenado y la pantalla muestra 12 + "ver más").
+  - `app/equivalencias/CalculadoraEquivalencias.tsx`: un solo campo "¿Qué medida tiene tu llanta?" + switch Cliente/Mecánico guardado en la URL (`?medida=205/55R16&vista=mecanico`); tarjeta de la original en cm ("Tu llanta mide 63.2 cm de alto y 20.5 cm de ancho"); una tarjeta por alternativa con semáforo, frases sencillas, dibujo SVG a escala (perfil con línea punteada a la altura de la original + frente para el ancho), y en mecánico la tablita técnica (diámetro, costado, circunferencia, vueltas/km, ancho, altura del coche, velocímetro a 60/100/120, rin recomendado). Casilla "Incluir medidas con otro rin (plus size)" solo en mecánico. Abajo, siempre visibles: "Cómo decidimos" y el recordatorio de capacidad de carga/velocidad. La comparación manual de dos medidas quedó plegada en `<details>` ("Comparar dos medidas específicas"), respetando la vista activa.
+  - Rendimiento: una sola llamada a `/api/medidas` para la existencia; `/api/catalog?limit=1` solo para las visibles con existencia, en tandas de máximo 6 en paralelo, con esqueleto gris mientras carga. Si la API falla o no hay precio, se muestra "Pregúntanos por WhatsApp" (nunca se inventan existencias ni precios; nunca se dice "proveedor"). Si hay: "La tenemos desde $X" + botón "Ver llantas" a `/catalogo?medida=...`. Sin existencia: WhatsApp `wa.me/525512899120` con "Hola, mi medida es X, ¿tienen la Y?". Orden final: por color y, dentro del mismo color, las que tenemos primero, luego el puntaje.
+  - `app/equivalencias/page.tsx`: título/H1 "Medidas alternativas para tu llanta"; pasa `medida`/`vista` de la URL. No se tocó sitemap ni navegación.
+  - `scripts/test-equivalencias.ts` (nuevo): test del brief, se corre con `npx tsx scripts/test-equivalencias.ts`.
+  - NO se tocó `lib/meses-mp.ts`, la calculadora de meses, bots, `.env` ni APIs del backend.
+
+## Salida del test
+
+Comando: `npx tsx scripts/test-equivalencias.ts` (exit 0)
+
+```
+205/55 R16 diametro=631.9 mm circunferencia=1985.2 mm vueltasPorKm=503.7
+PASS 205/55 R16 diametro 631.9
+225/50 R16: dif=-0.1% ancho=20 mm semaforo=verde rinRecomendado=6.0–7.5 in velocidadReal100=99.9
+PASS 225/50 R16 verde — Le queda igual que la original
+PASS 225/50 R16 dif -0.1% — real -0.1%
+PASS 225/50 R16 ancho 20 mm
+195/60 R16: dif=1.3% ancho=-10 mm semaforo=verde rinRecomendado=5.5–6.5 in velocidadReal100=101.3
+PASS 195/60 R16 verde — Le queda igual que la original
+PASS 195/60 R16 dif 1.3% — real 1.3%
+PASS 195/60 R16 ancho -10 mm
+215/50 R16: dif=-1.7% ancho=10 mm semaforo=verde rinRecomendado=6.0–7.0 in velocidadReal100=98.3
+PASS 215/50 R16 verde — Le queda igual que la original
+PASS 215/50 R16 dif -1.7% — real -1.7%
+PASS 215/50 R16 ancho 10 mm
+265/70 R17 diametro=802.8 mm
+PASS 265/70 R17 diametro 802.8
+255/70 R17 vs 265/70 R17: dif=-1.7% semaforo=verde
+PASS 255/70 R17 verde
+PASS 255/70 R17 dif -1.7% — real -1.7%
+265/65 R17 vs 265/70 R17: dif=-3.3% semaforo=amarillo
+PASS 265/65 R17 amarilla
+PASS 265/65 R17 dif -3.3% — real -3.3%
+PASS 265/70 R17 sin otro rin (cliente) — 17 alternativas
+PASS 265/70 R17 con otro rin incluye R16/R18/R15/R19 — 82 alternativas
+195/60 R15 vs 185/65 R15: dif=-1.0% semaforo=verde
+textoCliente: Es 0.7 cm más baja que la tuya; tu coche queda 3 mm más bajo. | Es 1.0 cm más ancha: pisa un poco más de piso. | Tiene menos costado: se siente más firme y deportiva. | Cuando tu tablero marque 100, irás a 99 km/h.
+PASS 195/60 R15 verde
+PASS 195/60 R15 dif -1.0% — real -1.0%
+PASS texto "Es 0.7 cm más baja"
+PASS texto "tu coche queda 3 mm más bajo"
+PASS textos cliente 205/55 R16 -> 225/50 R16 sin prohibidos — Es prácticamente igual de alta que la tuya; tu coche queda prácticamente igual. Es 2.0 cm más ancha: pisa un poco más de piso. Tu velocímetro no cambia. Le queda igual que la original
+PASS textos cliente 205/55 R16 -> 215/50 R16 sin prohibidos — Es 1.1 cm más baja que la tuya; tu coche queda 5 mm más bajo. Es 1.0 cm más ancha: pisa un poco más de piso. Tiene menos costado: se siente más firme y deportiva. Cuando tu tablero marque 100, irás a 98 km/h. Le queda igual que la original
+PASS textos cliente 265/70 R17 -> 265/65 R17 sin prohibidos — Es 2.6 cm más baja que la tuya; tu coche queda 13 mm más bajo. Es prácticamente igual de ancha que la tuya. Tiene menos costado: se siente más firme y deportiva. Cuando tu tablero marque 100, irás a 97 km/h. Le queda, pero revisamos que no roce
+PASS textos cliente 185/65 R15 -> 195/60 R15 sin prohibidos — Es 0.7 cm más baja que la tuya; tu coche queda 3 mm más bajo. Es 1.0 cm más ancha: pisa un poco más de piso. Tiene menos costado: se siente más firme y deportiva. Cuando tu tablero marque 100, irás a 99 km/h. Le queda igual que la original
+PASS textos cliente 205/55 R16 -> 205/55 R16 sin prohibidos — Es prácticamente igual de alta que la tuya; tu coche queda prácticamente igual. Es prácticamente igual de ancha que la tuya. Tu velocímetro no cambia. Le queda igual que la original
+PASS 205 alternativas ordenadas por puntaje
+PASS 205 alternativas |dif| <= 4%
+PASS 205 alternativas mismo rin
+
+RESULTADO: TODOS PASS
+```
+
+## Primeras 3 tarjetas de 205/55 R16 (texto real en navegador, ya publicado)
+
+URL cliente: `/equivalencias?medida=205/55R16` · URL mecánico: `/equivalencias?medida=205/55R16&vista=mecanico`
+Precio real desde `/api/catalog?limit=1`. El dibujo SVG está en las dos vistas (perfil a escala con línea punteada en la altura original y frente para el ancho); aquí va el texto de las tarjetas.
+
+### Vista Cliente
+
+**1) 225/50 R16** — 🟢 Le queda igual que la original
+Es prácticamente igual de alta que la tuya; tu coche queda prácticamente igual.
+Es 2.0 cm más ancha: pisa un poco más de piso.
+Tu velocímetro no cambia.
+La tenemos desde $1,195 — [Ver llantas]
+
+**2) 185/60 R16** — 🟢 Le queda igual que la original
+Es 0.3 cm más baja que la tuya; tu coche queda 2 mm más bajo.
+Es 2.0 cm más angosta que la tuya.
+Tu velocímetro no cambia.
+La tenemos desde $1,680 — [Ver llantas]
+
+**3) 195/60 R16** — 🟢 Le queda igual que la original
+Es 0.8 cm más alta que la tuya; tu coche queda 4 mm más alto.
+Es 1.0 cm más angosta que la tuya.
+Tiene más llanta entre el rin y el piso: más cómoda en baches.
+Cuando tu tablero marque 100, irás a 101 km/h.
+La tenemos desde $1,695 — [Ver llantas]
+
+### Vista Mecánico
+
+**1) 225/50 R16** — 🟢 Le queda igual que la original
+- Diámetro: 631.4 mm (-0.5 mm, -0.1%)
+- Costado: 112.5 mm (-0.3 mm)
+- Circunferencia: 1983.6 mm
+- Vueltas por km: 504.1
+- Ancho: 225 mm (+20 mm)
+- Cambio de altura del coche: -0.3 mm
+- Velocímetro: a 60: 60.0 km/h · a 100: 99.9 km/h · a 120: 119.9 km/h
+- Rin recomendado: 6.0–7.5 in
+- Semáforo: 🟢 verde — Diámetro 0.1% y ancho 20 mm: dentro del rango verde (hasta 2.5% y 20 mm).
+- La tenemos desde $1,195 — [Ver llantas]
+
+**2) 185/60 R16** — 🟢 Le queda igual que la original
+- Diámetro: 628.4 mm (-3.5 mm, -0.6%)
+- Costado: 111.0 mm (-1.8 mm)
+- Circunferencia: 1974.2 mm
+- Vueltas por km: 506.5
+- Ancho: 185 mm (-20 mm)
+- Cambio de altura del coche: -1.8 mm
+- Velocímetro: a 60: 59.7 km/h · a 100: 99.4 km/h · a 120: 119.3 km/h
+- Rin recomendado: 5.0–6.0 in
+- Semáforo: 🟢 verde — Diámetro 0.6% y ancho 20 mm: dentro del rango verde (hasta 2.5% y 20 mm).
+- La tenemos desde $1,680 — [Ver llantas]
+
+**3) 195/60 R16** — 🟢 Le queda igual que la original
+- Diámetro: 640.4 mm (+8.5 mm, +1.3%)
+- Costado: 117.0 mm (+4.3 mm)
+- Circunferencia: 2011.9 mm
+- Vueltas por km: 497
+- Ancho: 195 mm (-10 mm)
+- Cambio de altura del coche: +4.3 mm
+- Velocímetro: a 60: 60.8 km/h · a 100: 101.3 km/h · a 120: 121.6 km/h
+- Rin recomendado: 5.5–6.5 in
+- Semáforo: 🟢 verde — Diámetro 1.3% y ancho 10 mm: dentro del rango verde (hasta 2.5% y 20 mm).
+- La tenemos desde $1,695 — [Ver llantas]
+
+## Revisión en navegador
+
+- Escritorio: `/equivalencias?medida=205/55R16` y `/equivalencias?medida=205/55R16&vista=mecanico` cargan con las 12 primeras tarjetas, precios reales y sin overflow horizontal. También se abrió `/equivalencias?medida=265/70R17&vista=mecanico` (12 tarjetas, sin overflow).
+- Celular 375 px: verificado con un marco de 375 px en el navegador (esta sesión no tiene emulación de viewport); el menú pasa a hamburguesa, el campo y el switch se apilan y las tarjetas van a todo lo ancho, sin overflow.
+- Único error de consola: 404 preexistente de `/_vercel/insights/script.js` (analytics), ajeno a esta página.
+
+## tsc y build
+
+`npx tsc --noEmit` → sin salida, `TSC_EXIT=0`.
+
+`npm run build` → OK (`✓ Compiled successfully`, rutas generadas; `/equivalencias` 8.61 kB / 95.9 kB First Load).
+
+Acentos: `grep -n "Ã"|"â€"` en los 4 archivos tocados → sin coincidencias (exit 1). UTF-8 sin BOM (primeros bytes `2f 2f 20`, `27 75 73`, `69 6d 70`, `2f 2f 20`).
+
+## Publicación
+
+`pm2 restart shoptire-web` únicamente (puerto 3080, mismo proceso que el Brief 02; el resto de procesos pm2 no se tocó). Local y público responden HTTP 200. Sin push.
