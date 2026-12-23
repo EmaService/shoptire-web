@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" width="640" height="240">
+  <!-- CAMIONETA (SUV) de lado. Centros de rueda: (160,164) y (476,164), radio de rueda referencia 48.
+       La CARROCERIA va en <g id="carroceria"> (se mueve en Y). Las RUEDAS NO van aqui: las dibuja el componente. -->
+  <defs>
+    <linearGradient id="pintura" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e8edf3"/>
+      <stop offset="0.45" stop-color="#cfd8e3"/>
+      <stop offset="1" stop-color="#9aa8b8"/>
+    </linearGradient>
+    <linearGradient id="vidrio" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#bfe3f7"/>
+      <stop offset="1" stop-color="#5f8fb3"/>
+    </linearGradient>
+    <linearGradient id="bajos" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3b4250"/>
+      <stop offset="1" stop-color="#1c2028"/>
+    </linearGradient>
+    <radialGradient id="sombra" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#000" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <ellipse cx="318" cy="213" rx="290" ry="9" fill="url(#sombra)"/>
+
+  <g id="carroceria">
+    <path d="M70 152 L588 152 L582 166 L76 166 Z" fill="url(#bajos)"/>
+    <path fill="url(#pintura)" stroke="#2b3340" stroke-width="2.5" stroke-linejoin="round"
+      d="M36 140
+         L36 96
+         C36 84 44 78 58 76
+         L108 72
+         L150 36
+         C156 30 164 28 174 28
+         L470 28
+         C484 28 492 34 500 44
+         L534 82
+         L590 90
+         C604 92 612 102 612 116
+         L612 150
+         L532 150
+         A56 56 0 0 0 420 150
+         L216 150
+         A56 56 0 0 0 104 150
+         L42 150
+         C38 148 36 144 36 140 Z"/>
+    <path d="M44 106 L606 106" stroke="#ffffff" stroke-opacity="0.55" stroke-width="2"/>
+    <path d="M42 122 L610 122" stroke="#7b8a9c" stroke-opacity="0.5" stroke-width="1.2"/>
+    <!-- ventanas -->
+    <path fill="url(#vidrio)" stroke="#2b3340" stroke-width="2" d="M124 72 L160 40 L238 40 L238 72 Z"/>
+    <path fill="url(#vidrio)" stroke="#2b3340" stroke-width="2" d="M250 40 L360 40 L360 72 L250 72 Z"/>
+    <path fill="url(#vidrio)" stroke="#2b3340" stroke-width="2" d="M372 40 L466 40 C476 40 482 44 488 52 L512 80 L372 76 Z"/>
+    <rect x="238" y="38" width="12" height="36" fill="#2b3340"/>
+    <rect x="360" y="38" width="12" height="40" fill="#2b3340"/>
+    <!-- rieles de techo -->
+    <path d="M170 24 L470 24" stroke="#2b3340" stroke-width="4" stroke-linecap="round"/>
+    <!-- puertas -->
+    <path d="M244 76 L244 146 M366 78 L366 146 M500 84 L500 140" stroke="#2b3340" stroke-opacity="0.6" stroke-width="1.6" fill="none"/>
+    <rect x="316" y="94" width="24" height="5" rx="2.5" fill="#2b3340" opacity="0.7"/>
+    <rect x="436" y="94" width="24" height="5" rx="2.5" fill="#2b3340" opacity="0.7"/>
+    <path d="M496 80 L499 68 L513 68 L515 81 Z" fill="#2b3340"/>
+    <!-- faros -->
+    <path d="M584 96 L610 102 L610 116 L588 112 Z" fill="#fff4c2" stroke="#2b3340" stroke-width="1.5"/>
+    <path d="M38 88 L56 86 L56 108 L38 110 Z" fill="#e11d2e" stroke="#2b3340" stroke-width="1.5"/>
+    <!-- defensas -->
+    <path d="M586 132 L614 130 L614 150 L586 150 Z" fill="#2b3340" opacity="0.85"/>
+    <path d="M34 130 L62 130 L62 150 L40 150 Z" fill="#2b3340" opacity="0.85"/>
+    <!-- molduras de salpicadera (tipo camioneta) -->
+    <path d="M100 150 A60 60 0 0 1 220 150" fill="none" stroke="#2b3340" stroke-width="6"/>
+    <path d="M416 150 A60 60 0 0 1 536 150" fill="none" stroke="#2b3340" stroke-width="6"/>
+    <path d="M105 150 A55 55 0 0 1 215 150 Z" fill="#141820"/>
+    <path d="M421 150 A55 55 0 0 1 531 150 Z" fill="#141820"/>
+  </g>
+</svg>

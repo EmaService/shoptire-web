@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" width="640" height="240">
+  <!-- SEDAN de lado. Piso y=212. Centros de rueda: (158,170) y (478,170), radio de rueda referencia 42.
+       La CARROCERIA va en <g id="carroceria"> (se mueve en Y). Las RUEDAS NO van aqui: las dibuja el componente. -->
+  <defs>
+    <linearGradient id="pintura" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e8edf3"/>
+      <stop offset="0.45" stop-color="#cfd8e3"/>
+      <stop offset="1" stop-color="#9aa8b8"/>
+    </linearGradient>
+    <linearGradient id="vidrio" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#bfe3f7"/>
+      <stop offset="1" stop-color="#5f8fb3"/>
+    </linearGradient>
+    <linearGradient id="bajos" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3b4250"/>
+      <stop offset="1" stop-color="#1c2028"/>
+    </linearGradient>
+    <radialGradient id="sombra" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#000" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- sombra en el piso (no se mueve) -->
+  <ellipse cx="318" cy="213" rx="290" ry="9" fill="url(#sombra)"/>
+
+  <g id="carroceria">
+    <!-- bajos / chasis (lo que se ve entre carroceria y piso) -->
+    <path d="M70 168 L590 168 L585 182 L76 182 Z" fill="url(#bajos)"/>
+    <!-- cuerpo con huecos de salpicadera (radio 50) -->
+    <path fill="url(#pintura)" stroke="#2b3340" stroke-width="2.5" stroke-linejoin="round"
+      d="M40 150
+         C40 128 52 118 80 114
+         L170 106
+         C200 80 240 58 300 54
+         L400 54
+         C440 56 470 78 505 104
+         L580 112
+         C600 115 610 126 610 142
+         L610 166
+         L528 166
+         A50 50 0 0 0 428 166
+         L208 166
+         A50 50 0 0 0 108 166
+         L46 166
+         C42 162 40 158 40 150 Z"/>
+    <!-- linea de cintura / brillo -->
+    <path d="M60 128 L600 128" stroke="#ffffff" stroke-opacity="0.55" stroke-width="2"/>
+    <path d="M58 140 L606 140" stroke="#7b8a9c" stroke-opacity="0.5" stroke-width="1.2"/>
+    <!-- ventanas -->
+    <path fill="url(#vidrio)" stroke="#2b3340" stroke-width="2"
+      d="M192 104 C220 82 252 66 298 64 L330 64 L330 104 Z"/>
+    <path fill="url(#vidrio)" stroke="#2b3340" stroke-width="2"
+      d="M342 64 L398 64 C432 66 458 82 486 104 L342 104 Z"/>
+    <!-- pilar -->
+    <rect x="330" y="62" width="12" height="44" fill="#2b3340"/>
+    <!-- puertas -->
+    <path d="M206 108 L206 162 M338 108 L338 162 M468 108 L470 150" stroke="#2b3340" stroke-opacity="0.6" stroke-width="1.6" fill="none"/>
+    <rect x="290" y="118" width="22" height="5" rx="2.5" fill="#2b3340" opacity="0.7"/>
+    <rect x="422" y="118" width="22" height="5" rx="2.5" fill="#2b3340" opacity="0.7"/>
+    <!-- espejo -->
+    <path d="M470 104 L474 95 L488 95 L490 105 Z" fill="#2b3340"/>
+    <!-- faros -->
+    <path d="M582 118 L606 124 L606 136 L586 132 Z" fill="#fff4c2" stroke="#2b3340" stroke-width="1.5"/>
+    <path d="M44 124 L62 120 L62 134 L44 138 Z" fill="#e11d2e" stroke="#2b3340" stroke-width="1.5"/>
+    <!-- defensas -->
+    <path d="M590 152 L612 150 L612 166 L590 166 Z" fill="#2b3340" opacity="0.85"/>
+    <path d="M38 152 L60 152 L60 166 L44 166 Z" fill="#2b3340" opacity="0.85"/>
+    <!-- interior de salpicaderas (oscuro, para que la rueda se vea "dentro") -->
+    <path d="M109 166 A49 49 0 0 1 207 166 Z" fill="#141820"/>
+    <path d="M429 166 A49 49 0 0 1 527 166 Z" fill="#141820"/>
+  </g>
+</svg>

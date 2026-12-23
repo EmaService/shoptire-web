@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Coche equivalencias — vista</title>
+<style>body{font-family:system-ui;background:#f3f4f6;margin:20px}.c{background:#fff;border-radius:16px;padding:16px;margin:0 0 16px;max-width:680px}</style>
+</head><body>
+<div id="out"></div>
+<script>
+async function cargar(n){return (await fetch(n)).text();}
+function rueda(cx,cy,r){
+  const rin=r*0.58, m=[];
+  for(let i=0;i<28;i++){const a=i/28*Math.PI*2;m.push(`<line x1="${cx+Math.cos(a)*(r-1)}" y1="${cy+Math.sin(a)*(r-1)}" x2="${cx+Math.cos(a)*(r-6)}" y2="${cy+Math.sin(a)*(r-6)}" stroke="#4b5563" stroke-width="2"/>`);}
+  const rayos=[];for(let i=0;i<5;i++){const a=i/5*Math.PI*2-Math.PI/2;rayos.push(`<path d="M${cx} ${cy} L${cx+Math.cos(a-0.22)*rin*0.92} ${cy+Math.sin(a-0.22)*rin*0.92} L${cx+Math.cos(a+0.22)*rin*0.92} ${cy+Math.sin(a+0.22)*rin*0.92} Z" fill="#8b95a3"/>`);}
+  return `<g><circle cx="${cx}" cy="${cy}" r="${r}" fill="#1f2937"/>${m.join('')}<circle cx="${cx}" cy="${cy}" r="${r*0.8}" fill="#374151"/>
+  <circle cx="${cx}" cy="${cy}" r="${rin}" fill="url(#rinG)" stroke="#6b7280" stroke-width="1.5"/>${rayos.join('')}
+  <circle cx="${cx}" cy="${cy}" r="${rin*0.22}" fill="#4b5563"/></g>`;
+}
+async function escena(arch, titulo, dy, despejeCm, nuevoCm){
+  const svg=await cargar(arch);
+  const vb=svg.match(/viewBox="([^"]+)"/)[1];
+  const limpio=svg.replace(/<!--[\s\S]*?-->/g,'');
+  const inner=limpio.replace(/^[\s\S]*?<svg[^>]*>/,'').replace(/<\/svg>\s*$/,'');
+  const sombra=inner.match(/<ellipse[^>]*\/>/)[0];
+  const defs=inner.match(/<defs>[\s\S]*?<\/defs>/)[0];
+  const carro=inner.match(/<g id="carroceria">[\s\S]*?<\/g>/)[0];
+  const meta=svg.match(/Centros de rueda: \((\d+),(\d+)\) y \((\d+),(\d+)\), radio de rueda referencia (\d+)/);
+  const [_,x1,y1,x2,y2,r]=meta.map(Number);
+  const piso=y1+r;
+  // ghost = contorno del cuerpo en la posicion original
+  const cuerpo=carro.match(/<path fill="url\(#pintura\)"[\s\S]*?\/>/)[0].replace('fill="url(#pintura)"','fill="none"').replace(/stroke="#2b3340" stroke-width="2.5"/,'stroke="#e11d2e" stroke-width="1.6" stroke-dasharray="6 4" opacity="0.7"');
+  const bajoY=(arch[0]=='c'?152:168)+dy, regla=x1+(x2-x1)/2;
+  return `<div class="c"><b>${titulo}</b>
+  <svg viewBox="${vb.split(' ').map((v,i)=>i==3?+v+40:v).join(' ')}" width="100%">
+   ${defs.replace('</defs>','<radialGradient id="rinG"><stop offset="0" stop-color="#f3f4f6"/><stop offset="1" stop-color="#9ca3af"/></radialGradient></defs>')}
+   <line x1="10" y1="${piso}" x2="630" y2="${piso}" stroke="#9ca3af" stroke-width="2"/>
+   ${sombra}
+   <g transform="translate(0,${dy})">${carro}</g>
+   ${dy?cuerpo:''}
+   ${rueda(x1,y1,r)}${rueda(x2,y2,r)}
+   <!-- regla de despeje -->
+   <line x1="${regla}" y1="${bajoY+14}" x2="${regla}" y2="${piso}" stroke="#0f766e" stroke-width="2"/>
+   <path d="M${regla-5} ${bajoY+20} L${regla} ${bajoY+14} L${regla+5} ${bajoY+20} M${regla-5} ${piso-6} L${regla} ${piso} L${regla+5} ${piso-6}" stroke="#0f766e" stroke-width="2" fill="none"/>
+   <text x="${regla}" y="${piso+26}" text-anchor="middle" font-size="18" font-weight="700" fill="#0f766e">Del piso a tu coche: ${despejeCm} cm → ${nuevoCm} cm</text>
+  </svg></div>`;
+}
+(async()=>{
+  const o=document.getElementById('out');
+  o.innerHTML += await escena('sedan.svg','Sedán · igual',0,'15.0','15.0');
+  o.innerHTML += await escena('sedan.svg','Sedán · 5 mm más bajo (exagerado)',8,'15.0','14.5');
+  o.innerHTML += await escena('camioneta.svg','Camioneta · 13 mm más bajo',8,'21.0','19.7');
+})();
+</script></body></html>
