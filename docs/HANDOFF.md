@@ -364,3 +364,52 @@ Acentos: `grep -n "Ã"|"â€"` en los archivos tocados → sin coincidencias (e
 ## Publicación
 
 Build + `pm2 restart shoptire-web` únicamente (puerto 3080; el resto de procesos pm2 no se tocó). Público responde HTTP 200 en `/equivalencias?medida=205/55R16`. Sin push.
+
+---
+
+# WEB-BRIEF05 — Equivalencias: cochecito — reporte
+
+**Fecha:** 2026-12-23
+**Repo:** `shoptire-web` (VPS, `/home/ema/shoptire-web`, rama `master`, sin push)
+**Brief:** `docs/briefs/WEB-BRIEF05-EQUIVALENCIAS-COCHECITO.md`
+
+## Commit
+
+- `793802e2d663e6c928eb88cdb500ee8ea3753803` (`793802e`) — `fix(equivalencias): cochecito con llantas fijas al piso y corte real (WEB-BRIEF05)` (código + capturas, 11 archivos)
+  - `app/equivalencias/DibujoLlanta.tsx`:
+    - **Cochecito rehecho:** las llantas nunca se mueven del piso ni de su posición horizontal; su radio cambia según la alternativa con el mismo factor del perfil exagerado ×3 y tope de ±4 px (`deltaRadio = clamp(40 × (dAlt/dOrig − 1) × 3, −4, +4)`). Lo único que sube o baja es la carrocería con sus arcos: desplazamiento = `cambioAlturaCocheMm × 1.5 px` con tope de ±8 px y 0 si el cambio es < 1 mm. El hueco de salpicadera se fuerza a 2–6 px sobre la llanta (si quedaría < 2 px, la carrocería se detiene antes y no se enciman).
+    - **Orden de capas:** fantasma punteado → carrocería con arcos → llantas encima. Las llantas se ven siempre completas dentro del hueco de la salpicadera, tocando el piso; la lámina ya no tapa media llanta ni baja de su centro.
+    - **Fantasma:** solo el contorno de la carrocería (sin llantas ni ventanas), punteado de 2 px en color de marca al 60 % de opacidad, en la posición original. Si el cambio es 0 (igual), no se dibuja. Cada rueda se dibuja una sola vez: fuera la mancha/arco duplicado.
+    - **Flechita** a la derecha del coche (↑ verde si sube, ↓ ámbar si baja) con el texto en mm (`4 mm`, `13 mm`…) cuando el cambio es ≥ 1 mm. El texto de abajo se quedó como estaba («Tu coche queda 4 mm más alto»).
+    - **Corte de frente real:** alto = costado real y ancho = ancho real a escala, pero más chaparrito, con hombros marcados de radio pequeño, banda de rodamiento plana con 4 ranuras verticales claras y costados ligeramente abombados (curvas cúbicas).
+    - **Tarjeta corta en celular:** por defecto se muestra solo el perfil con la lupa; el corte de frente y el cochecito van en el botón «Ver de frente y en tu coche» (estado local por tarjeta, `aria-expanded`, despliegue animado de 200 ms con grid-rows). En escritorio (≥1024 px) se muestran siempre.
+  - `app/equivalencias/CalculadoraEquivalencias.tsx`: la lista de alternativas lleva `pb-24` (96 px ≥ 88 px) para que el botón flotante de WhatsApp no tape texto ni botones de la última tarjeta.
+  - `app/globals.css`: clase `.dibujo-desplegable` (grid 0fr→1fr en 200 ms; en ≥1024 px `display:block` sin transición).
+  - NO se tocó el motor `lib/medidas-equivalencia.ts` (solo se leen sus datos), ni la calculadora de meses, bots ni `.env`.
+
+## Capturas (`docs/capturas/brief05/`, Edge headless con emulación CDP a esos anchos, igual que el Brief 04)
+
+| Archivo | Caso | Tamaño |
+|---|---|---|
+| `01-20555r16-cliente-375.png` | 205/55R16 cliente, tarjetas cerradas por defecto | 375×1600 |
+| `02-18560r16-mas-baja-cerrada-375.png` | 185/60 R16 (más baja) cerrada: solo perfil + lupa `3.5 mm` + botón | 375×1600 |
+| `03-18560r16-mas-baja-abierta-375.png` | 185/60 R16 abierta: corte con ranuras, cochecito con llantas en el piso, fantasma solo contorno, flecha ↓ `2 mm` | 375×1600 |
+| `04-19560r16-mas-alta-abierta-375.png` | 195/60 R16 (más alta) abierta: flecha ↑ `4 mm`, fantasma abajo de la carrocería | 375×1600 |
+| `05-22550r16-igual-abierta-375.png` | 225/50 R16 (igual) abierta: sin fantasma, sin flecha, sin manchas | 375×1600 |
+| `06-26565r17-mas-baja-cliente-375.png` | 265/70 R17 → 265/65 R17 (13 mm más bajo): desplazamiento topado a 8 px, llantas completas en el piso, flecha ↓ `13 mm` | 375×1600 |
+| `07-26570r17-mecanico-375.png` | 265/70R17 mecánico (perfil con cotas en mm) | 375×1600 |
+| `08-20555r16-cliente-escritorio.png` | 205/55R16 cliente en escritorio (frente y coche siempre visibles) | 1280×1600 |
+
+Verificado en cada captura: llantas en el piso y completas, lámina por encima de las llantas (nunca encimada), fantasma solo como contorno de carrocería, sin manchas negras, nada cortado y sin scroll horizontal.
+
+## tsc y build
+
+`npx tsc --noEmit` → sin salida, `TSC_EXIT=0`.
+
+`npm run build` → OK (`✓ Compiled successfully`, `✓ Generating static pages (17/17)`; rutas: `/equivalencias` 11.4 kB / 98.7 kB First Load).
+
+Acentos: `grep -n "Ã"|"â€"` en los archivos tocados → sin coincidencias (exit 1). UTF-8 sin BOM (primeros bytes `27 75 73`, `27 75 73`, `40 74 61`).
+
+## Publicación
+
+Build + `pm2 restart shoptire-web` únicamente (puerto 3080; el resto de procesos pm2 no se tocó). Público responde HTTP 200 en `/equivalencias?medida=205/55R16`. Sin push.
