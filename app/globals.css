@@ -233,6 +233,19 @@ html { scroll-behavior: smooth; }
   background-position: 0 0, 6px 6px;
 }
 
+/* Ilustraciones de equivalencias (WEB-BRIEF04): la alternativa crece/encoge
+   desde el tamaño de la original hasta el suyo. La regla global de
+   prefers-reduced-motion (arriba) apaga esta animación. */
+@keyframes dibujo-desde-original {
+  from { transform: scale(var(--dibujo-desde, 1)); }
+  to { transform: scale(1); }
+}
+.dibujo-alt-anim {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dibujo-desde-original 400ms ease-out both;
+}
+
 /* Print: oculta chrome del sitio para cotizaciones */
 @media print {
   header, footer, [aria-label="Escríbenos por WhatsApp"] { display: none !important; }

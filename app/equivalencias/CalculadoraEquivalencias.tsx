@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import WaIcon from '@/components/WaIcon';
+import DibujoLlanta from './DibujoLlanta';
 import {
   alternativas,
   calcularMedida,
@@ -54,63 +55,10 @@ function clasesSemaforo(nivel: NivelSemaforo): string {
   return 'bg-red-50 border-red-200 text-red-900';
 }
 
-// Dibujo a escala hecho a mano: de perfil se ven las dos alturas (con la línea
-// punteada a la altura de la original) y debajo, de frente, los dos anchos.
-function Dibujo({ original, alternativa }: { original: CalculoMedida; alternativa: CalculoMedida }) {
-  const maxD = Math.max(original.diametroMm, alternativa.diametroMm);
-  const escala = maxD > 0 ? 58 / maxD : 0;
-  const rOrig = original.diametroMm * escala;
-  const rAlt = alternativa.diametroMm * escala;
-  const sueloPerfil = 112;
-  const cx1 = 82;
-  const cx2 = 238;
-  const rimOrig = (original.medida.rin * 25.4 * escala) / 2;
-  const rimAlt = (alternativa.medida.rin * 25.4 * escala) / 2;
-  const anchoEscala = 0.3; // px por mm, solo para el frente
-
-  const llantaPerfil = (cx: number, r: number, rim: number, borde: string, relleno: string) => (
-    <g>
-      <circle cx={cx} cy={sueloPerfil - r} r={r} fill={relleno} stroke={borde} strokeWidth="6" />
-      <circle cx={cx} cy={sueloPerfil - r} r={rim} fill="#ffffff" stroke={borde} strokeWidth="2" />
-      <line x1={cx - rim} y1={sueloPerfil - r} x2={cx + rim} y2={sueloPerfil - r} stroke={borde} strokeWidth="2" />
-      <line x1={cx} y1={sueloPerfil - r - rim} x2={cx} y2={sueloPerfil - r + rim} stroke={borde} strokeWidth="2" />
-      <circle cx={cx} cy={sueloPerfil - r} r="6" fill={borde} />
-    </g>
-  );
-
-  const frente = (cx: number, anchoMm: number, relleno: string, borde: string) => {
-    const w = Math.max(18, anchoMm * anchoEscala);
-    return (
-      <g>
-        <rect x={cx - w / 2} y={140} width={w} height={30} rx="9" fill={relleno} stroke={borde} strokeWidth="2" />
-        <rect x={cx - w * 0.22} y={148} width={w * 0.44} height={14} rx="4" fill="#ffffff" opacity="0.55" />
-      </g>
-    );
-  };
-
-  return (
-    <div>
-      <svg
-        viewBox="0 0 320 196"
-        className="w-full h-auto"
-        role="img"
-        aria-label="Dibujo a escala comparando la altura y el ancho de las dos llantas"
-      >
-        <line x1="8" y1={sueloPerfil - rOrig} x2="312" y2={sueloPerfil - rOrig} stroke="#0f172a" strokeWidth="1.5" strokeDasharray="5 4" opacity="0.55" />
-        <text x="310" y={sueloPerfil - rOrig - 5} textAnchor="end" fontSize="9" fill="#64748b">tu llanta</text>
-        {llantaPerfil(cx1, rOrig, rimOrig, '#64748b', '#cbd5e1')}
-        {llantaPerfil(cx2, rAlt, rimAlt, '#b91524', '#fecdd3')}
-        <line x1="8" y1={sueloPerfil} x2="312" y2={sueloPerfil} stroke="#cbd5e1" strokeWidth="2" />
-        <text x={cx1} y={sueloPerfil + 14} textAnchor="middle" fontSize="10" fill="#475569">Tu llanta</text>
-        <text x={cx2} y={sueloPerfil + 14} textAnchor="middle" fontSize="10" fill="#475569">Alternativa</text>
-        {frente(cx1, original.medida.ancho, '#94a3b8', '#64748b')}
-        {frente(cx2, alternativa.medida.ancho, '#E11D2E', '#b91524')}
-        <line x1="8" y1="170" x2="312" y2="170" stroke="#cbd5e1" strokeWidth="2" />
-        <text x={cx1} y={185} textAnchor="middle" fontSize="10" fill="#475569">De frente: tu ancho</text>
-        <text x={cx2} y={185} textAnchor="middle" fontSize="10" fill="#475569">De frente: su ancho</text>
-      </svg>
-    </div>
-  );
+function bordeSemaforo(nivel: NivelSemaforo): string {
+  if (nivel === 'verde') return 'border-emerald-400';
+  if (nivel === 'amarillo') return 'border-amber-400';
+  return 'border-red-400';
 }
 
 function urlWhatsApp(texto: string): string {
@@ -206,7 +154,7 @@ function TarjetaAlternativa({
   ];
 
   return (
-    <article className="bg-white rounded-card shadow-soft p-5 sm:p-6 space-y-4">
+    <article className={`bg-white rounded-card shadow-soft p-5 sm:p-6 space-y-4 border-2 ${bordeSemaforo(comp.semaforo.nivel)}`}>
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
           <p className="font-mono text-2xl font-extrabold text-brand-ink tabular-nums">{medidaFmt}</p>
@@ -227,7 +175,7 @@ function TarjetaAlternativa({
         ))}
       </ul>
 
-      <Dibujo original={comp.original} alternativa={comp.alternativa} />
+      <DibujoLlanta original={comp.original} alternativa={comp.alternativa} vista={vista} />
 
       {vista === 'mecanico' && (
         <div className="rounded-2xl border border-slate-200 overflow-hidden">
@@ -281,6 +229,7 @@ function FichaTecnica({ titulo, calc, mostrarRin }: { titulo: string; calc: Calc
 
 export default function CalculadoraEquivalencias({ initialMedida, initialVista }: Props) {
   const [medidaTxt, setMedidaTxt] = useState(initialMedida || '');
+  const [medidaDebounced, setMedidaDebounced] = useState(initialMedida || '');
   const [vista, setVista] = useState<Vista>(initialVista === 'mecanico' ? 'mecanico' : 'cliente');
   const [incluirOtroRin, setIncluirOtroRin] = useState(false);
   const [cantidadVisible, setCantidadVisible] = useState(12);
@@ -294,7 +243,7 @@ export default function CalculadoraEquivalencias({ initialMedida, initialVista }
   const [manualOriginalTxt, setManualOriginalTxt] = useState(initialMedida || '205/55 R16');
   const [manualAltTxt, setManualAltTxt] = useState('215/50 R16');
 
-  const original = useMemo(() => parseMedida(medidaTxt), [medidaTxt]);
+  const original = useMemo(() => parseMedida(medidaDebounced), [medidaDebounced]);
   const originalFmt = original ? formatoMedida(original) : '';
   const originalCalc = useMemo(() => (original ? calcularMedida(original) : null), [original]);
 
@@ -414,8 +363,17 @@ export default function CalculadoraEquivalencias({ initialMedida, initialVista }
 
   function onCambioMedida(v: string) {
     setMedidaTxt(v);
-    actualizarUrl(v, vista);
   }
+
+  // La lista se recalcula al dejar de escribir (debounce de 300 ms) y ahí se guarda la URL.
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      setMedidaDebounced(medidaTxt);
+      actualizarUrl(medidaTxt, vista);
+    }, 300);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [medidaTxt]);
 
   function onCambioVista(v: Vista) {
     setVista(v);
@@ -550,6 +508,19 @@ export default function CalculadoraEquivalencias({ initialMedida, initialVista }
             )}
           </div>
 
+          <div className="flex items-center gap-5 text-sm text-slate-600" aria-label="Leyenda del dibujo">
+            <span className="inline-flex items-center gap-2">
+              <svg width="34" height="10" viewBox="0 0 34 10" aria-hidden="true">
+                <line x1="1" y1="5" x2="33" y2="5" stroke="#E11D2E" strokeWidth="3" strokeDasharray="7 5" />
+              </svg>
+              Tu llanta
+            </span>
+            <span className="inline-flex items-center gap-2">
+              <span className="inline-block w-3.5 h-3.5 rounded-sm bg-[#1f2937]" aria-hidden="true" />
+              La alternativa
+            </span>
+          </div>
+
           {medidasError && (
             <p className="text-sm text-slate-600 bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3">
               No pudimos consultar la existencia en este momento. Pregúntanos por WhatsApp y te confirmamos al instante.
@@ -671,7 +642,7 @@ export default function CalculadoraEquivalencias({ initialMedida, initialVista }
                       <li key={f}>{f}</li>
                     ))}
                   </ul>
-                  <Dibujo original={comparacionManual.original} alternativa={comparacionManual.alternativa} />
+                  <DibujoLlanta original={comparacionManual.original} alternativa={comparacionManual.alternativa} vista={vista} />
                 </div>
               ) : (
                 <>
