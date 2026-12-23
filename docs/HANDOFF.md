@@ -52,3 +52,115 @@
 - Tasas/forma de cálculo tomadas del bot (`meses-mp.js`) según brief; comentario de origen incluido en `lib/meses-mp.ts`.
 - No se tocó backend 8081, bot, BD, `.env`. Sin push.
 - `grep -rn "Ã" app lib components --include='*.ts' --include='*.tsx' --include='*.css' --include='*.js'` -> sin coincidencias en código fuente.
+---
+
+# WEB-BRIEF02 — Calculadora sin porcentajes — reporte
+
+**Fecha:** 2026-12-22
+**Repo:** `shoptire-web` (VPS, `/home/ema/shoptire-web`, rama `master`, sin push)
+**Brief:** `docs/briefs/WEB-BRIEF02-CALCULADORA-SIN-PORCENTAJES.md`
+
+## Commit
+
+- `14c7e647753c1690c79b1450faade866b92cedf6` (`14c7e64`) — `feat(calculadora): ocultar porcentajes al cliente (WEB-BRIEF02)` (1 archivo, +8/-83)
+  - Solo se tocó `app/calculadora/CalculadoraMeses.tsx`. NO se tocó `lib/meses-mp.ts` (las tasas siguen siendo la fuente del cálculo; el porcentaje queda interno y fijo en Mercado Pago vía `porcentajeMp(plazo)` / `COMISION_MP`), ni bots, ni `.env`, ni otras páginas (el `±3%` de `/equivalencias` queda intacto).
+  - Quitado: campo "Porcentaje total" (etiqueta, input, `%` y ayuda), selector "Mercado Pago / Otra terminal" y su estado/efectos muertos (`terminal`, `porcentaje`, `porcentajeEditado`, `setPorcentaje` manual, `onCambioTerminal`, `onCambioPorcentaje`).
+  - Resultado: la línea de cálculo quedó solo como `Precios con IVA incluido.`
+  - Tabla comparativa: fuera la columna "Porcentaje" (`<th>` y `<td>`); quedan Plazo | Total | Mensualidad | Diferencia. Nota bajo el título: solo `Monto base de contado: $X.`
+  - Texto de cotización (copiar/compartir/imprimir): sin porcentaje y con la flecha `→` bien codificada (antes `â†’`).
+  - Revisado: resultado, hoja imprimible, título/`aria-label` y metadatos de la página — ningún `%` de meses/comisión en pantalla ni en impresión. `grep -c '%' app/calculadora/CalculadoraMeses.tsx` → `0`.
+
+## Montos con $575 (no cambian)
+
+- Tarjeta en una sola exhibición: **$590** (575 / 0.9748, hacia arriba)
+- 3 meses: **$611** · 6 meses: **$625** · 9 meses: **$646** · 12 meses: **$670**
+
+## Salida de tsc y build
+
+`npx tsc --noEmit` (VPS, sin salida, exit 0):
+
+```
+TSC_EXIT=0
+GREP_PCT_EXIT=1          (grep -c '%' -> 0 coincidencias)
+GREP_MOJI_EXIT=1         (grep -n 'Ã\|â€' -> sin coincidencias)
+```
+
+Primeros bytes del archivo: `27 75 73` (`'use`) — UTF-8 sin BOM.
+
+`npm run build` (VPS, OK):
+
+```
+> shoptire-web@0.1.0 build
+> next build
+
+  ▲ Next.js 14.2.35
+  - Environments: .env.production.local
+
+ ✓ Compiled successfully
+   Linting and checking validity of types ...
+ ✓ Generating static pages (17/17)
+
+Route (app)                              Size     First Load JS
+├ ƒ /calculadora                         5.92 kB        93.2 kB
+```
+
+## Publicación y página con $575 (texto verificado)
+
+- Publicado con el mismo proceso de siempre: `pm2 restart shoptire-web` únicamente (puerto 3080; el resto de procesos pm2 no se tocó). Local y público responden HTTP 200.
+- URL: `https://tienda.62-169-16-78.sslip.io/calculadora?precio=575&cantidad=1` (monto de contado $575)
+- Texto de la página (extraído del HTML servido, zona de resultado y comparativa):
+
+```
+Forma de pago
+Plazo
+Contado
+1 exhibición
+3 meses
+6 meses
+9 meses
+12 meses
+De 6 a 12 meses se muestra como "pago diferido con tarjeta".
+Resultado
+Total a pagar
+$625
+Mensualidad
+6 pagos de $105
+Diferencia vs contado
++$50
+Precios con IVA incluido.
+Comparativa de plazos
+Monto base de contado:
+$575
+.
+Plazo
+Total
+Mensualidad
+Diferencia
+Contado (efectivo/transferencia)
+$575
+—
+—
+Tarjeta en una sola exhibición
+$590
+—
++$15
+3 meses
+$611
+3 de $204
++$36
+6 meses
+Seleccionado
+$625
+6 de $105
++$50
+9 meses
+$646
+9 de $72
++$71
+12 meses
+$670
+12 de $56
++$95
+```
+
+- Comprobación en el HTML público: `$611` (1), `$625` (5), `$646` (1), `$670` (1); `Porcentaje total` 0, `Otra terminal` 0, `Tasas de Mercado Pago` 0, patrones `número%` 0.
