@@ -312,3 +312,55 @@ Acentos: `grep -n "Ã"|"â€"` en los 4 archivos tocados → sin coincidencias 
 ## Publicación
 
 `pm2 restart shoptire-web` únicamente (puerto 3080, mismo proceso que el Brief 02; el resto de procesos pm2 no se tocó). Local y público responden HTTP 200. Sin push.
+
+---
+
+# WEB-BRIEF04 — Equivalencias: ilustraciones — reporte
+
+**Fecha:** 2026-12-23
+**Repo:** `shoptire-web` (VPS, `/home/ema/shoptire-web`, rama `master`, sin push)
+**Brief:** `docs/briefs/WEB-BRIEF04-EQUIVALENCIAS-ILUSTRACIONES.md`
+
+## Commit
+
+- `c260156605ba17a7d6ee1fd41226375597db5d75` (`c260156`) — `feat(equivalencias): ilustraciones superpuestas con lupa y corte (WEB-BRIEF04)` (código + capturas)
+  - Nuevo `app/equivalencias/DibujoLlanta.tsx` (un solo componente memoizado que recibe los números y regresa el SVG; muescas y rayos generados con `useMemo`, IDs únicos por tarjeta con `useId`):
+    - **Perfil superpuesto:** alternativa sólida con anatomía real (banda de rodamiento `#1f2937` con 28 muescas, costado `#374151` con grosor proporcional al `costadoMm` real, rin con `linearGradient` `#d1d5db`→`#9ca3af`, 5 rayos, centro con 5 birlos; diámetro de rin `rin × 25.4` a la misma escala). La original va encima como contorno punteado de 2 px en color de marca (exterior y borde de rin), centrada en el mismo eje y apoyada en la misma línea de piso.
+    - **Cotas:** vertical a la derecha con la altura total de la alternativa (`63.1 cm` en cliente, mm en mecánico) y chip de diferencia (`+0.9 cm` verde / `-0.9 cm` ámbar / `igual` si < 0.3 cm). En mecánico se suma la cota horizontal del diámetro de rin bajo la llanta.
+    - **Lupa ×6** del borde superior (círculo unido por línea fina al punto ampliado): muestra los dos bordes separados con el texto en mm (`3.5 mm`, `8.5 mm`…); si la diferencia es < 2 mm dice «prácticamente igual» sin ampliar. El `viewBox` (640 × 668/704, `width="100%"` sin alto fijo, `preserveAspectRatio="xMidYMid meet"`) se calcula con márgenes ≥12 % sobre el diámetro dibujado: nada se corta (ni lupa, ni cotas, ni etiquetas).
+    - **Corte de frente:** sección transversal con hombros redondeados montada sobre la ceja del rin (barrilete + pestañas), alto = costado y ancho = ancho real a escala; alternativa sólida, original punteada; cota horizontal con el ancho (`22.5 cm`) y chip (`+2.0 cm`); frase cliente «Más ancha = pisa más piso» / «Más angosta = un poco más ligera» según corresponda.
+    - **Mini-coche de altura** (solo vista cliente): silueta de auto de lado con la rueda delantera (y la trasera), carrocería subida/bajada con la diferencia exagerada ×6 y fantasma punteado en la posición original; texto «Tu coche queda 5 mm más alto» (con el valor real redondeado).
+    - En mecánico, los mismos dibujos con cotas en mm (diámetro total, costado y ancho en el corte, diámetro de rin) y la lupa con 1 decimal.
+  - `app/equivalencias/CalculadoraEquivalencias.tsx`: usa `DibujoLlanta` en tarjetas y en la comparación manual; **leyenda única arriba de la lista** («- - - Tu llanta · ■ La alternativa»); el color del semáforo vive solo en el chip y ahora también en el **borde de la tarjeta** (se acabó el rosa/rojo en la llanta: la alternativa es gris oscuro real y el rojo es solo el contorno punteado de la original, como pide el §5); el campo de medida se recalcula con **debounce de 300 ms** (ahí se guarda la URL).
+  - `app/globals.css`: animación de aparición de la alternativa (`transform: scale` desde el tamaño de la original hasta el suyo, 400 ms ease-out, `transform-box: fill-box` sobre su centro). La regla global previa de `prefers-reduced-motion` ya apaga todas las animaciones, así que sin animación para quien la prefiere reducida.
+  - NO se tocó el motor `lib/medidas-equivalencia.ts` (solo se leen sus datos), ni la calculadora de meses, bots ni `.env`.
+
+## Capturas (`docs/capturas/brief04/`, Edge headless con emulación CDP a esos anchos)
+
+Método: Edge headless vía CDP (`Emulation.setDeviceMetricsOverride`) porque `--window-size` a secas recorta el layout a la derecha en vez de bajar el viewport. Todas a `deviceScaleFactor=1`, sin `--force-device-scale-factor`.
+
+| Archivo | Caso | Tamaño |
+|---|---|---|
+| `01-20555r16-cliente-375.png` | 205/55R16 cliente | 375×1600 |
+| `02-20555r16-cliente-360.png` | 205/55R16 cliente | 360×1600 |
+| `03-20555r16-cliente-390.png` | 205/55R16 cliente | 390×1600 |
+| `04-20555r16-cliente-414.png` | 205/55R16 cliente | 414×1600 |
+| `05-20555r16-cliente-escritorio.png` | 205/55R16 cliente, escritorio | 1280×1600 |
+| `06-26570r17-mecanico-375.png` | 265/70R17 mecánico | 375×1600 |
+| `07-igual-22550r16-cliente-375.png` | tarjeta 225/50 R16 (igual): la lupa dice «prácticamente igual» | 375×1600 (scroll a la tarjeta) |
+| `08-mas-baja-18560r16-cliente-375.png` | tarjeta 185/60 R16 (más baja): lupa `3.5 mm`, chip `-0.3 cm` | 375×1600 (scroll a la tarjeta) |
+| `09-mas-alta-19560r16-cliente-375.png` | tarjeta 195/60 R16 (más alta): lupa `8.5 mm`, chip `+0.8 cm` | 375×1600 (scroll a la tarjeta) |
+
+Verificado en las capturas: nada cortado (ni círculos, ni lupa, ni cotas, ni etiquetas, ni botones), sin scroll horizontal, tarjeta en una columna en móvil con el perfil a todo lo ancho y debajo el corte de frente y el mini-coche uno sobre otro (en escritorio van lado a lado), ningún relleno rosa o rojo en la llanta (solo el contorno punteado color de marca de la original), y la leyenda visible arriba de la lista en todas.
+
+## tsc y build
+
+`npx tsc --noEmit` → sin salida, `TSC_EXIT=0`.
+
+`npm run build` → OK (`✓ Compiled successfully`, `✓ Generating static pages (17/17)`; rutas: `/equivalencias` 10.9 kB / 98.2 kB First Load).
+
+Acentos: `grep -n "Ã"|"â€"` en los archivos tocados → sin coincidencias (exit 1). UTF-8 sin BOM (primeros bytes `27 75 73`, `27 75 73`, `40 74 61`).
+
+## Publicación
+
+Build + `pm2 restart shoptire-web` únicamente (puerto 3080; el resto de procesos pm2 no se tocó). Público responde HTTP 200 en `/equivalencias?medida=205/55R16`. Sin push.
