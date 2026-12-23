@@ -489,7 +489,7 @@ export default function CalculadoraEquivalencias({ initialMedida, initialVista }
 
       {/* Lista de alternativas */}
       {original && (
-        <section className="space-y-4" aria-label="Alternativas">
+        <section className="space-y-4 pb-24" aria-label="Alternativas">
           <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
             <div>
               <h2 className="font-heading font-bold text-xl text-brand-ink">Alternativas para tu llanta</h2>

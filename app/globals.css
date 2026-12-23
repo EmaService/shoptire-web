@@ -246,6 +246,28 @@ html { scroll-behavior: smooth; }
   animation: dibujo-desde-original 400ms ease-out both;
 }
 
+/* Corte de frente y cochecito colapsables en celular (WEB-BRIEF05): en
+   escritorio siempre visibles; en celular se despliegan con animación. */
+.dibujo-desplegable {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 200ms ease;
+}
+.dibujo-desplegable[data-abierto="true"] {
+  grid-template-rows: 1fr;
+}
+.dibujo-desplegable > div {
+  min-height: 0;
+  overflow: hidden;
+}
+@media (min-width: 1024px) {
+  .dibujo-desplegable {
+    display: block;
+    grid-template-rows: none;
+    transition: none;
+  }
+}
+
 /* Print: oculta chrome del sitio para cotizaciones */
 @media print {
   header, footer, [aria-label="Escríbenos por WhatsApp"] { display: none !important; }

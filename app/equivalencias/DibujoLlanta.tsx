@@ -4,7 +4,7 @@
 // diferencia, corte de frente y mini-coche de altura. Todo SVG hecho a mano,
 // a escala entre la original y la alternativa, sin librerías ni imágenes.
 
-import { memo, useId, useMemo, type CSSProperties } from 'react';
+import { memo, useId, useMemo, useState, type CSSProperties } from 'react';
 import type { CalculoMedida } from '@/lib/medidas-equivalencia';
 
 export type VistaDibujo = 'cliente' | 'mecanico';
@@ -26,6 +26,7 @@ function DibujoLlanta({
   vista: VistaDibujo;
 }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
+  const [abierto, setAbierto] = useState(false);
   const gradId = `rin${uid}`;
   const clipId = `lupa${uid}`;
   const mecanico = vista === 'mecanico';
@@ -134,11 +135,11 @@ function DibujoLlanta({
     const wBase = w * 0.62;
     return [
       `M ${cxF - wBase / 2} ${baseYF}`,
-      `Q ${cxF - w / 2} ${baseYF - h * 0.45} ${cxF - w * 0.36} ${baseYF - h * 0.88}`,
-      `Q ${cxF - w * 0.3} ${baseYF - h} ${cxF - w * 0.18} ${baseYF - h}`,
-      `L ${cxF + w * 0.18} ${baseYF - h}`,
-      `Q ${cxF + w * 0.3} ${baseYF - h} ${cxF + w * 0.36} ${baseYF - h * 0.88}`,
-      `Q ${cxF + w / 2} ${baseYF - h * 0.45} ${cxF + wBase / 2} ${baseYF}`,
+      `C ${cxF - w / 2} ${baseYF} ${cxF - w / 2} ${baseYF - h * 0.62} ${cxF - w / 2} ${baseYF - h * 0.72}`,
+      `Q ${cxF - w / 2} ${baseYF - h * 0.92} ${cxF - w * 0.34} ${baseYF - h * 0.97}`,
+      `L ${cxF + w * 0.34} ${baseYF - h * 0.97}`,
+      `Q ${cxF + w / 2} ${baseYF - h * 0.92} ${cxF + w / 2} ${baseYF - h * 0.72}`,
+      `C ${cxF + w / 2} ${baseYF - h * 0.62} ${cxF + w / 2} ${baseYF} ${cxF + wBase / 2} ${baseYF}`,
       'Z',
     ].join(' ');
   };
@@ -157,15 +158,28 @@ function DibujoLlanta({
   const captionFrente =
     difAnchoMm > 2 ? 'Más ancha = pisa más piso' : difAnchoMm < -2 ? 'Más angosta = un poco más ligera' : 'Igual de ancha que la tuya';
 
-  // --- Mini-coche (solo vista cliente) ---
-  const dyCoche = clamp(-cambioAlturaMm * 6 * 0.85, -26, 26);
+  // --- Mini-coche (solo vista cliente): las llantas nunca se mueven del piso;
+  // lo único que sube o baja es la carrocería (desplazamiento = cambio × 1.5 px,
+  // tope ±8 px, 0 si el cambio es menor a 1 mm), dejando siempre un hueco de
+  // salpicadera de 2 a 6 px sobre la llanta.
+  const sueloMini = 196;
+  const radioBase = 40;
+  const deltaRadio = dOrig > 0 ? clamp(radioBase * (dAlt / dOrig - 1) * 3, -4, 4) : 0;
+  const rRueda = radioBase + deltaRadio;
+  const desplBase = Math.abs(cambioAlturaMm) < 1 ? 0 : clamp(-cambioAlturaMm * 1.5, -8, 8);
+  let dyCoche = desplBase;
+  const archTop0 = sueloMini - 2 * radioBase - 4; // hueco de 4 px sobre la llanta original
+  const hueco = sueloMini - 2 * rRueda - (archTop0 + dyCoche);
+  if (hueco < 2) dyCoche -= 2 - hueco;
+  else if (hueco > 6) dyCoche += hueco - 6;
+  const mostrarFantasma = desplBase !== 0;
   const textoCoche =
     Math.abs(cambioAlturaMm) < 0.75
       ? 'Tu coche queda prácticamente igual'
       : cambioAlturaMm > 0
         ? `Tu coche queda ${Math.round(cambioAlturaMm)} mm más alto`
         : `Tu coche queda ${Math.round(Math.abs(cambioAlturaMm))} mm más bajo`;
-  // Silueta rellena con huecos para las ruedas (arcos desde la derecha: 304→220 la delantera, 132→44 la trasera).
+  // Carrocería con arcos de salpicadera de radio 44 sobre las ruedas originales (centros x=88 y x=262, y=156).
   const cuerpoCoche = [
     'M 24 172',
     'L 30 142 Q 34 130 60 128',
@@ -173,8 +187,8 @@ function DibujoLlanta({
     'L 226 96 Q 258 100 278 120',
     'L 306 132 Q 334 138 340 154',
     'L 338 172',
-    'L 304 172 A 42 42 0 0 0 220 172',
-    'L 132 172 A 42 42 0 0 0 44 172',
+    'L 303 172 A 44 44 0 0 0 221 172',
+    'L 129 172 A 44 44 0 0 0 47 172',
     'Z',
   ].join(' ');
 
@@ -335,7 +349,18 @@ function DibujoLlanta({
         <circle cx={lupaX} cy={lupaY} r={lupaR} fill="none" stroke={TINTA} strokeWidth="4" />
       </svg>
 
-      <div className="flex flex-wrap gap-3 items-start">
+      <button
+        type="button"
+        onClick={() => setAbierto((v) => !v)}
+        aria-expanded={abierto}
+        aria-controls={`frente-${uid}`}
+        className="lg:hidden w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-full border border-slate-300 bg-white hover:bg-slate-50 font-bold text-brand-ink px-4 py-2.5 transition-colors"
+      >
+        {abierto ? 'Ocultar frente y coche' : 'Ver de frente y en tu coche'}
+      </button>
+      <div id={`frente-${uid}`} className="dibujo-desplegable" data-abierto={abierto}>
+        <div>
+          <div className="flex flex-wrap gap-3 items-start">
         {/* Corte de frente */}
         <svg
           viewBox={`0 0 372 ${altoFrente}`}
@@ -350,12 +375,18 @@ function DibujoLlanta({
           <rect x={cxF + wAltF * 0.31 + 1} y={baseYF - 28} width="14" height="44" rx="5" fill="#9ca3af" stroke="#6b7280" strokeWidth="2" />
           {/* Alternativa sólida */}
           <path d={siluetaFrente(wAltF, hAltF)} fill="#1f2937" stroke="#111827" strokeWidth="3" />
-          <path
-            d={`M ${cxF - wAltF * 0.3} ${baseYF - hAltF + 10} L ${cxF + wAltF * 0.3} ${baseYF - hAltF + 10}`}
-            stroke="#4b5563"
-            strokeWidth="5"
-            strokeLinecap="round"
-          />
+          {[-0.21, -0.07, 0.07, 0.21].map((f) => (
+            <line
+              key={f}
+              x1={cxF + wAltF * f}
+              y1={baseYF - hAltF * 0.97 + 5}
+              x2={cxF + wAltF * f}
+              y2={baseYF - hAltF * 0.97 + 19}
+              stroke="#6b7280"
+              strokeWidth="4"
+              strokeLinecap="round"
+            />
+          ))}
           {/* Original punteada */}
           <path d={siluetaFrente(wOrigF, hOrigF)} fill="none" stroke={MARCA} strokeWidth="4" strokeDasharray="10 7" />
           {/* Cota horizontal del ancho */}
@@ -387,39 +418,73 @@ function DibujoLlanta({
           )}
         </svg>
 
-        {/* Mini-coche de altura (solo vista cliente) */}
+        {/* Mini-coche de altura (solo vista cliente): llantas fijas al piso, solo se mueve la carrocería */}
         {!mecanico && (
           <svg
-            viewBox="0 0 360 238"
+            viewBox="0 0 400 238"
             className="flex-1 min-w-[260px] w-full h-auto"
             role="img"
             aria-label="Dibujo de un coche con la altura de la alternativa comparada con la original"
             preserveAspectRatio="xMidYMid meet"
           >
-            <line x1="10" y1="196" x2="350" y2="196" stroke="#9ca3af" strokeWidth="3" />
-            {/* Fantasma en la posición original */}
-            <path d={cuerpoCoche} fill="none" stroke={MARCA} strokeWidth="4" strokeDasharray="10 8" strokeLinejoin="round" />
-            {/* Ruedas (no se mueven): delantera y trasera; se asoman por los huecos de la carrocería */}
-            {[
-              { x: 262, y: 156 },
-              { x: 88, y: 156 },
-            ].map((rueda, i) => (
-              <g key={i}>
-                <circle cx={rueda.x} cy={rueda.y} r="40" fill="#1f2937" />
-                <circle cx={rueda.x} cy={rueda.y} r="22" fill={`url(#${gradId})`} stroke="#6b7280" strokeWidth="3" />
-                <circle cx={rueda.x} cy={rueda.y} r="7" fill="#d1d5db" stroke="#6b7280" strokeWidth="2" />
-              </g>
-            ))}
-            {/* Carrocería subida/bajada (diferencia exagerada ×6) */}
-            <g transform={`translate(0 ${dyCoche})`}>
+            <line x1="6" y1="196" x2="394" y2="196" stroke="#9ca3af" strokeWidth="3" />
+            {/* Fantasma: solo el contorno de la carrocería en su posición original (sin llantas ni ventanas) */}
+            {mostrarFantasma && (
+              <path
+                d={cuerpoCoche}
+                transform="translate(16 0)"
+                fill="none"
+                stroke={MARCA}
+                strokeWidth="2"
+                strokeDasharray="9 7"
+                strokeLinejoin="round"
+                opacity={0.6}
+              />
+            )}
+            {/* Carrocería subida/bajada con sus arcos de salpicadera */}
+            <g transform={`translate(16 ${dyCoche})`}>
               <path d={cuerpoCoche} fill="#e2e8f0" stroke="#374151" strokeWidth="4" strokeLinejoin="round" />
               <path d="M 150 121 Q 172 102 200 101 L 224 103 Q 248 107 264 121 L 150 121 Z" fill="#bae6fd" stroke="#94a3b8" strokeWidth="3" strokeLinejoin="round" />
               <path d="M 198 124 L 202 168" stroke="#94a3b8" strokeWidth="3" />
               <path d="M 216 134 L 230 134" stroke="#94a3b8" strokeWidth="4" strokeLinecap="round" />
               <path d="M 324 144 L 336 148" stroke="#f59e0b" strokeWidth="5" strokeLinecap="round" />
             </g>
+            {/* Llantas encima, siempre completas y tocando el piso (crecen/encogen según la alternativa) */}
+            {[
+              { x: 278 },
+              { x: 104 },
+            ].map((rueda, i) => (
+              <g key={i}>
+                <circle cx={rueda.x} cy={sueloMini - rRueda} r={rRueda} fill="#1f2937" />
+                <circle cx={rueda.x} cy={sueloMini - rRueda} r={rRueda * 0.55} fill={`url(#${gradId})`} stroke="#6b7280" strokeWidth="3" />
+                <circle cx={rueda.x} cy={sueloMini - rRueda} r={Math.max(5, rRueda * 0.17)} fill="#d1d5db" stroke="#6b7280" strokeWidth="2" />
+              </g>
+            ))}
+            {/* Flechita de altura a la derecha del coche */}
+            {Math.abs(cambioAlturaMm) >= 1 && (
+              <>
+                <text
+                  x="378"
+                  y="106"
+                  textAnchor="middle"
+                  fontSize="21"
+                  fontWeight="700"
+                  fill={cambioAlturaMm > 0 ? '#047857' : '#b45309'}
+                  textLength="44"
+                  lengthAdjust="spacingAndGlyphs"
+                >
+                  {`${Math.round(Math.abs(cambioAlturaMm))} mm`}
+                </text>
+                <line x1="378" y1="124" x2="378" y2="154" stroke={cambioAlturaMm > 0 ? '#047857' : '#b45309'} strokeWidth="4" strokeLinecap="round" />
+                {cambioAlturaMm > 0 ? (
+                  <path d="M 378 116 L 370 130 L 386 130 Z" fill="#047857" />
+                ) : (
+                  <path d="M 378 162 L 370 148 L 386 148 Z" fill="#b45309" />
+                )}
+              </>
+            )}
             <text
-              x="180"
+              x="200"
               y="226"
               textAnchor="middle"
               fontSize="26"
@@ -432,6 +497,8 @@ function DibujoLlanta({
             </text>
           </svg>
         )}
+          </div>
+        </div>
       </div>
     </div>
   );
