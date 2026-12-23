@@ -413,3 +413,55 @@ Acentos: `grep -n "Ã"|"â€"` en los archivos tocados → sin coincidencias (e
 ## Publicación
 
 Build + `pm2 restart shoptire-web` únicamente (puerto 3080; el resto de procesos pm2 no se tocó). Público responde HTTP 200 en `/equivalencias?medida=205/55R16`. Sin push.
+
+---
+
+# WEB-BRIEF06 — Equivalencias: coche nuevo — reporte
+
+**Fecha:** 2026-12-23
+**Repo:** `shoptire-web` (VPS, `/home/ema/shoptire-web`, rama `master`, sin push)
+**Brief:** `docs/briefs/WEB-BRIEF06-EQUIVALENCIAS-COCHE-NUEVO.md`
+**Dibujos usados tal cual (sin rediseñar):** `docs/briefs/coches-equivalencias/sedan.svg` y `camioneta.svg`, armados según `vista.html`.
+
+## Commit
+
+- `10764c32501f82f5496f1a12a82061f5067e9a60` (`10764c3`) — `feat(equivalencias): coche nuevo sedan/camioneta con regla al piso (WEB-BRIEF06)` (código + capturas, 9 archivos)
+  - `app/equivalencias/DibujoLlanta.tsx`:
+    - Fuera el cochecito anterior. Los dos dibujos aprobados van como componentes React en línea **`CocheSedan`** y **`CocheCamioneta`** (sin imágenes externas), con el `path` de carrocería copiado tal cual del SVG.
+    - **IDs únicos por instancia** con `useId()`: `pintura`, `vidrio`, `bajos`, `sombra` y el radial del rin llevan sufijo único en cada tarjeta (12+ por página), así los colores no se cruzan.
+    - **Qué coche sale** según la medida ORIGINAL (igual en todas las tarjetas): camioneta si ancho ≥ 235 y perfil ≥ 60, o diámetro total ≥ 700 mm; sedán en los demás casos.
+    - **Armado** con los datos de la tabla (piso y=212): sedán centros (158,170)/(478,170), radio 42, parte baja de la carrocería y=182, altura típica 15.0 cm; camioneta centros (160,164)/(476,164), radio 48, parte baja y=166, altura típica 21.0 cm.
+    - **Capas:** línea de piso y sombra (fijas) → carrocería → fantasma → ruedas → regla.
+    - **Movimiento:** solo se mueve la carrocería; desplazamiento = `cambioAlturaCocheMm × 1.5`, tope ±8 unidades, 0 si el cambio es < 1 mm (más alto = hacia arriba). **Ruedas fijas al piso** con el radio de la tabla, reusando el dibujo de rueda del perfil (28 muescas, costado al 80 %, rin radial con 5 rayos en cuña y centro), como en `vista.html`; se quitó el cambio de radio de los briefs anteriores.
+    - **Fantasma:** solo el contorno de la carrocería (el `path` con `fill=pintura`), punteado color de marca al 70 %, en la posición original. No se dibuja si el desplazamiento es 0.
+    - **Regla al piso:** doble flecha vertical verde (`#0f766e`) a la mitad entre las ruedas (x=318), de la parte baja de la carrocería ya movida al piso.
+    - **Lupa del perfil agrandada** (radio 84 → 92, texto 27 → 24 px, separación dibujada con tope 72): «26.5 mm» y hasta «32.0 mm» quedan completos dentro del círculo.
+  - Los textos de altura van en **HTML debajo del dibujo** (no dentro del SVG): principal «Tu coche queda **4 mm más alto**» / «prácticamente igual», y segundo renglón «Del piso a tu coche: 15.0 cm → **15.4 cm**» (nuevo = altura típica + cambio en cm, 1 decimal; si es igual: «…15.0 cm, sin cambio»).
+  - `app/equivalencias/CalculadoraEquivalencias.tsx`: nota chica **una sola vez en la página** (abajo de la leyenda de la lista): «Alturas aproximadas de un coche típico; el movimiento del dibujo está exagerado para que se note.»
+  - NO se tocó el motor `lib/medidas-equivalencia.ts` (solo se leen sus datos), ni la calculadora de meses, bots ni `.env`.
+
+## Capturas (`docs/capturas/brief06/`, Edge headless con emulación CDP a esos anchos, igual que los briefs 04–05)
+
+| Archivo | Caso | Tamaño |
+|---|---|---|
+| `01-20555r16-cliente-375.png` | 205/55R16 cliente, arriba (cerradas) | 375×1600 |
+| `02-19560r16-sedan-mas-alto-375.png` | 205/55R16 → 195/60 R16 (sedán, más alto): «Del piso a tu coche: 15.0 cm → 15.4 cm» | 375×1600 |
+| `03-22550r16-igual-375.png` | 205/55R16 → 225/50 R16 (igual, abierta): sin fantasma, «sin cambio» | 375×1600 |
+| `04-26565r17-camioneta-375.png` | 265/70R17 → 265/65 R17 (camioneta): «21.0 cm → 19.7 cm», lupa «26.5 mm» completa | 375×1600 |
+| `05-26570r17-mecanico-375.png` | 265/70R17 mecánico, arriba | 375×1600 |
+| `06-20555r16-cliente-escritorio.png` | 205/55R16 cliente en escritorio | 1280×1600 |
+| `07-26570r17-cliente-escritorio.png` | 265/70R17 cliente en escritorio (camionetas) | 1280×1600 |
+
+Verificado en las capturas: ruedas completas y en el piso en todas las tarjetas (no solo la primera: los gradientes con prefijo único se ven bien tarjeta a tarjeta), regla tocando carrocería y piso, fantasma solo como contorno cuando hay desplazamiento, nada cortado.
+
+## tsc y build
+
+`npx tsc --noEmit` → sin salida, `TSC_EXIT=0`.
+
+`npm run build` → OK (`✓ Compiled successfully`, `✓ Generating static pages (17/17)`; rutas: `/equivalencias` 12.7 kB / 100 kB First Load).
+
+Acentos: `grep -n "Ã"|"â€"` en los archivos tocados → sin coincidencias (exit 1). UTF-8 sin BOM (primeros bytes `27 75 73`, `27 75 73`, `40 74 61`).
+
+## Publicación
+
+Build + `pm2 restart shoptire-web` únicamente (puerto 3080; el resto de procesos pm2 no se tocó). Público responde HTTP 200 en `/equivalencias?medida=205/55R16`. Sin push.
